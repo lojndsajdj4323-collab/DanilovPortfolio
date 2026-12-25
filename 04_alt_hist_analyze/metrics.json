@@ -60,11 +60,11 @@
     },
     "source_pack": {
       "path": "source_redacted/",
-      "files": 23,
+      "files": 21,
       "python_files": 13,
       "json_files": 2,
       "prompt_files": 5,
-      "total_lines": 10845,
+      "total_lines": 10664,
       "includes": "active analysis, browser automation, resume state, research, scriptwriter, GUI and QA modules",
       "excludes": "secrets, private channels, browser profiles, screenshots and generated outputs"
     }
