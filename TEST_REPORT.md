@@ -51,7 +51,7 @@ The runner ingests the fixture corpus and calls the actual API endpoints.
 - Prompt injection rejections 5
 - Unknown user denials 3
 - ACL leak count 0
-- Latency p50 4 ms, p95 4 ms
+- Latency p50 4 ms, p95 5 ms
 
 The measured mode is the local deterministic hybrid fallback. Embeddings API and Qdrant remote retrieval are marked `NOT TESTED` because no credentials or running service were available.
 

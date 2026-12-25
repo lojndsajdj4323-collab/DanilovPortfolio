@@ -16,7 +16,7 @@
   "acl_leak_count": 0,
   "latency_ms": {
     "p50": 4,
-    "p95": 4
+    "p95": 5
   },
   "retrieval_modes": {
     "local_fallback": "TESTED",
