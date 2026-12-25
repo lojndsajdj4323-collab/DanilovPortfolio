@@ -58,7 +58,7 @@ def main():
         "status": "PASS" if not findings else "FAIL",
         "tool": "scripts/security_scan.py regex scanner",
         "limitations": [
-            "No Git history was present in the portfolio folder, so history scanning was not applicable.",
+            "The scanner excludes `.git` and does not inspect Git history.",
             "Binary image, video and Blender metadata were excluded from this text scan and must be reviewed before publication.",
             "A real external provider credential was not used during the audit.",
         ],
