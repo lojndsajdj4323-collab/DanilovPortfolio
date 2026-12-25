@@ -59,7 +59,7 @@ The measured mode is the local deterministic hybrid fallback. Embeddings API and
 
 Blocktoon contains 96 files, including 84 Python modules, 6 shell files and 3 JSON files. The V218 plan contains 90 planned shots and the public copy has a normalized 9:16 4K command. Blender render, private assets and FFmpeg media assembly were not run here.
 
-AltHistAnalyze contains 23 files, including 13 Python modules, 5 prompt text files and 2 JSON files. Tests cover project creation, stage detection, state persistence, resume reconstruction, title validation, research thresholds and parser/retry contract markers. AdsPower, YouTube UI, browser profiles, external LLM sessions and thumbnail generation were not run here.
+AltHistAnalyze contains 21 files, including 13 Python modules, 5 prompt text files and 2 JSON files. Tests cover project creation, stage detection, state persistence, resume reconstruction, title validation, research thresholds and parser/retry contract markers. AdsPower, YouTube UI, browser profiles, external LLM sessions and thumbnail generation were not run here.
 
 ## Security and publication boundary
 
