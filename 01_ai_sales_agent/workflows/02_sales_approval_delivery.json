@@ -1,0 +1,725 @@
+{
+  "name": "AI Sales Agent - Approval Bitrix24 Delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio/sales/approval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "aw",
+      "name": "Quote Approval Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$json.body ?? $json;\nconst provided=String($headers['x-approval-secret'] ?? '');\nconst expected=String($env.APPROVAL_WEBHOOK_SECRET ?? '');\nif(!expected || provided !== expected) throw new Error('approval_webhook_unauthorized');\nif(!b.quote_id || !b.version || !b.action || !b.approved_by) throw new Error('quote_id, version, action and approved_by are required');\nreturn [{json:{quote_id:String(b.quote_id),version:Number(b.version),action:String(b.action),approved_by:String(b.approved_by),correlation_id:b.correlation_id || `approval-${Date.now()}`}}];"
+      },
+      "id": "av",
+      "name": "Validate Approval Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SALES_BACKEND_URL}}/v1/quotes/approve",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Service-Token",
+              "value": "={{$env.SERVICE_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "aa",
+      "name": "Approve Quote Version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.status}}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ai",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SALES_BACKEND_URL}}/v1/quotes/{{$json.quote_id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Service-Token",
+              "value": "={{$env.SERVICE_API_TOKEN}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "aq",
+      "name": "Load Quote Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        970,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/crm.contact.list.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({filter:{\"=ORIGINATOR_ID\":\"sales-workflow\",\"=ORIGIN_ID\":String($(\"Load Quote Details\").first().json.customer?.external_id || $(\"Load Quote Details\").first().json.customer?.email || $(\"Load Quote Details\").first().json.lead_id)},select:[\"ID\",\"NAME\",\"ORIGIN_ID\"],start:0})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bc",
+      "name": "Bitrix24 - Find Contact by External ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1210,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{($json.result || []).length}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bci",
+      "name": "Contact exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1450,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{contact_id:String($json.result[0].ID),quote_id:$('Load Quote Details').first().json.quote_id,lead_id:$('Load Quote Details').first().json.lead_id,customer:$('Load Quote Details').first().json.customer,total_cents:$('Load Quote Details').first().json.total_cents,items:$('Load Quote Details').first().json.items}}];"
+      },
+      "id": "buse",
+      "name": "Use Existing Contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/crm.contact.add.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({fields:{NAME:$(\"Load Quote Details\").first().json.customer?.name || \"B2B client\",ORIGINATOR_ID:\"sales-workflow\",ORIGIN_ID:String($(\"Load Quote Details\").first().json.customer?.external_id || $(\"Load Quote Details\").first().json.customer?.email || $(\"Load Quote Details\").first().json.lead_id),EMAIL:$(\"Load Quote Details\").first().json.customer?.email ? [{VALUE:$(\"Load Quote Details\").first().json.customer.email,VALUE_TYPE:\"WORK\"}] : []}})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bnew",
+      "name": "Bitrix24 - Create Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{contact_id:String($json.result),quote_id:$('Load Quote Details').first().json.quote_id,lead_id:$('Load Quote Details').first().json.lead_id,customer:$('Load Quote Details').first().json.customer,total_cents:$('Load Quote Details').first().json.total_cents,items:$('Load Quote Details').first().json.items}}];"
+      },
+      "id": "bnewmap",
+      "name": "Map New Contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1910,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/crm.deal.list.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({filter:{\"=ORIGINATOR_ID\":\"sales-workflow\",\"=ORIGIN_ID\":String($(\"Use Existing Contact\").all().length ? $(\"Use Existing Contact\").first().json.lead_id : $(\"Map New Contact\").first().json.lead_id)},select:[\"ID\",\"ORIGIN_ID\"],start:0})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bd",
+      "name": "Bitrix24 - Find Deal by ORIGIN_ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2150,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const priorItems = $('Use Existing Contact').all();\nconst createdItems = $('Map New Contact').all();\nconst prior = priorItems.length ? priorItems[0].json : createdItems[0].json;\nconst matches = Array.isArray($json.result) ? $json.result : [];\nreturn [{json:{...prior,deal_matches:matches,deal_id:matches[0]?.ID || null}}];"
+      },
+      "id": "bctx",
+      "name": "Build Deal Decision Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2380,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{($json.deal_matches || []).length}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bdi",
+      "name": "Deal exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2610,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/crm.deal.update.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({id:$json.deal_matches[0].ID,fields:{CONTACT_ID:$json.contact_id,OPPORTUNITY:($json.total_cents/100).toFixed(2),CURRENCY_ID:\"RUB\",STAGE_ID:$env.BITRIX24_WON_STAGE || \"WON\",COMMENTS:`Quote ${$json.quote_id} approved`}})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bu",
+      "name": "Bitrix24 - Update Deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/crm.deal.add.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({fields:{TITLE:`B2B request ${$json.lead_id}`,CONTACT_ID:$json.contact_id,ORIGINATOR_ID:\"sales-workflow\",ORIGIN_ID:String($json.lead_id),OPPORTUNITY:($json.total_cents/100).toFixed(2),CURRENCY_ID:\"RUB\",STAGE_ID:$env.BITRIX24_WON_STAGE || \"WON\",COMMENTS:`Quote ${$json.quote_id} approved`}})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bn",
+      "name": "Bitrix24 - Create Deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BITRIX24_WEBHOOK_URL}}/tasks.task.add.json",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({fields:{TITLE:`Review delivered quote ${$(\"Build Deal Decision Context\").first().json.quote_id}`,XML_ID:`sales-review-${$(\"Build Deal Decision Context\").first().json.quote_id}`,RESPONSIBLE_ID:Number($env.BITRIX24_RESPONSIBLE_ID),DESCRIPTION:`Lead ${$(\"Build Deal Decision Context\").first().json.lead_id} quote ${$(\"Build Deal Decision Context\").first().json.quote_id}`,UF_CRM_TASK:[`D_${$json.result || $(\"Build Deal Decision Context\").first().json.deal_id}`]}})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bt",
+      "name": "Bitrix24 - Create Manager Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3150,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SALES_BACKEND_URL}}/v1/quotes/deliver",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Service-Token",
+              "value": "={{$env.SERVICE_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({quote_id:$(\"Load Quote Details\").first().json.quote_id,version:$(\"Load Quote Details\").first().json.version,delivery_receipt:String($(\"Telegram - Send Quote to Customer\").first().json.message_id || $(\"Telegram - Send Quote to Customer\").first().json.result?.message_id || ''),channel:'telegram',correlation_id:$(\"Load Quote Details\").first().json.correlation_id})}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "deliver",
+      "name": "Mark Quote Delivered",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3650,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$env.TELEGRAM_MANAGER_CHAT_ID}}",
+        "text": "={{`КП ${$(\"Load Quote Details\").first().json.quote_id || \"\"} утверждено и отправлено. CRM сделка обновлена.`}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "tg",
+      "name": "Telegram - Notify Manager",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3400,
+        -100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot - portfolio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify($json)}}",
+        "options": {}
+      },
+      "id": "ar",
+      "name": "Return Approval Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3650,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{sent:false,status:$json.status || 'rejected',reason:'manager approval required'}}];"
+      },
+      "id": "an",
+      "name": "Keep Quote Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        970,
+        170
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$(\"Load Quote Details\").first().json.customer.telegram_chat_id}}",
+        "text": "={{`Ваше КП ${$(\"Load Quote Details\").first().json.quote_id || \"\"} на сумму ${$(\"Load Quote Details\").first().json.total_cents / 100} ${$(\"Load Quote Details\").first().json.currency || \"RUB\"}. Версия ${$(\"Load Quote Details\").first().json.version}.`}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "tg-customer",
+      "name": "Telegram - Send Quote to Customer",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3400,
+        -100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot - portfolio"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Quote Approval Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Approval Request": {
+      "main": [
+        [
+          {
+            "node": "Approve Quote Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Quote Version": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Load Quote Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keep Quote Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Quote Details": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Find Contact by External ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Find Contact by External ID": {
+      "main": [
+        [
+          {
+            "node": "Contact exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact exists?": {
+      "main": [
+        [
+          {
+            "node": "Use Existing Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bitrix24 - Create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Existing Contact": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Find Deal by ORIGIN_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Create Contact": {
+      "main": [
+        [
+          {
+            "node": "Map New Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map New Contact": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Find Deal by ORIGIN_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Find Deal by ORIGIN_ID": {
+      "main": [
+        [
+          {
+            "node": "Build Deal Decision Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Deal Decision Context": {
+      "main": [
+        [
+          {
+            "node": "Deal exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deal exists?": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Update Deal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bitrix24 - Create Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Update Deal": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Create Manager Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Create Deal": {
+      "main": [
+        [
+          {
+            "node": "Bitrix24 - Create Manager Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitrix24 - Create Manager Task": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Send Quote to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram - Notify Manager": {
+      "main": [
+        [
+          {
+            "node": "Return Approval Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Quote Pending": {
+      "main": [
+        [
+          {
+            "node": "Return Approval Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram - Send Quote to Customer": {
+      "main": [
+        [
+          {
+            "node": "Mark Quote Delivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Quote Delivered": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Notify Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "errorWorkflow": "REDACTED_ERROR_WORKFLOW_ID"
+  },
+  "versionId": "portfolio-ai-sales-agent---approval-bitrix24-delivery",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "portfolio",
+    "sales",
+    "bitrix24",
+    "telegram",
+    "hitl"
+  ]
+}

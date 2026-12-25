@@ -1,0 +1,34 @@
+[
+  {
+    "sku": "DOOR-600",
+    "name": "Межкомнатная дверь 600 мм",
+    "unit_price_cents": 189900,
+    "currency": "RUB",
+    "stock": 42,
+    "delivery_days": 3
+  },
+  {
+    "sku": "DOOR-800",
+    "name": "Межкомнатная дверь 800 мм",
+    "unit_price_cents": 219900,
+    "currency": "RUB",
+    "stock": 18,
+    "delivery_days": 5
+  },
+  {
+    "sku": "HANDLE-BLACK",
+    "name": "Ручка матовая чёрная",
+    "unit_price_cents": 34900,
+    "currency": "RUB",
+    "stock": 120,
+    "delivery_days": 2
+  },
+  {
+    "sku": "LOCK-PRIVACY",
+    "name": "Защёлка с фиксатором",
+    "unit_price_cents": 49900,
+    "currency": "RUB",
+    "stock": 75,
+    "delivery_days": 2
+  }
+]

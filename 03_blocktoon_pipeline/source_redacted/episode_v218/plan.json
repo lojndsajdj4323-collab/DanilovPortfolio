@@ -1,0 +1,902 @@
+[
+{
+"k": 0,
+"w": 0,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "class: the teacher writes HOMEWO... on the board and freezes mid-word (ran down), ring RED",
+"cam": "3/4 wide from the back of the class",
+"t": 0.0
+},
+{
+"k": 1,
+"w": 3,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "close on her back: the key turns slower... and stops",
+"cam": "OTS over the kids, push to the key",
+"t": 0.94
+},
+{
+"k": 2,
+"w": 7,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "the prankster boy pulls the key out of her back and pockets it; the class cheers without a sound",
+"cam": "3/4 wide",
+"t": 1.62
+},
+{
+"k": 3,
+"w": 11,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "living room: the grandson gives grandma ONE big crank",
+"cam": "3/4 two-shot",
+"t": 2.68
+},
+{
+"k": 4,
+"w": 18,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "night: grandma still mowing the lawn at full speed with a headlamp",
+"cam": "3/4 wide, push",
+"t": 4.14
+},
+{
+"k": 5,
+"w": 21,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "front-yard BBQ: dad flips a burger high with the spatula and freezes mid-flip",
+"cam": "3/4 medium, push",
+"t": 5.16
+},
+{
+"k": 6,
+"w": 25,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the burger lands on his frozen head, SPLAT!",
+"cam": "same framing, push",
+"t": 5.96
+},
+{
+"k": 7,
+"w": 31,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the neighbour boy winds him; dad finishes the flip, looks into the empty spatula, burger on his head",
+"cam": "3/4 two-shot",
+"t": 7.08
+},
+{
+"k": 8,
+"w": 36,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "pillow fight: the kids freeze mid-swing one by one; the last pillow flies on and smacks mom in the face",
+"cam": "3/4 wide from the floor",
+"t": 8.4
+},
+{
+"k": 9,
+"w": 43,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "mom asleep standing with the pillow on her face; dad asleep with the toothbrush in his mouth; Z z",
+"cam": "3/4 medium, push",
+"t": 9.96
+},
+{
+"k": 10,
+"w": 48,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "three neighbours can't reach their keyholes: one spins like a dog, one with a back-scratcher, one rubs on a tree like a bear",
+"cam": "3/4 wide",
+"t": 10.82
+},
+{
+"k": 11,
+"w": 55,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the school bus honks (HONK!); moms on three porches wind their kids like a pit crew, one with a stopwatch",
+"cam": "crane down from the bus roof",
+"t": 12.56
+},
+{
+"k": 12,
+"w": 65,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "CRANK 1: porch A",
+"cam": "3/4 medium, same framing x3",
+"t": 15.26
+},
+{
+"k": 13,
+"w": 66,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "CRANK 2: porch B",
+"cam": "same",
+"t": 15.74
+},
+{
+"k": 14,
+"w": 67,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "CRANK 3: porch C: the kid shoots off toward the bus",
+"cam": "same",
+"t": 16.06
+},
+{
+"k": 15,
+"w": 68,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "a mom winds the mailman instead of her kid: he zooms off (ZOOM!)",
+"cam": "3/4 medium",
+"t": 16.48
+},
+{
+"k": 16,
+"w": 71,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "she tries the garden gnome: no keyhole, ?",
+"cam": "3/4 medium, push",
+"t": 17.22
+},
+{
+"k": 17,
+"w": 73,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the coach winds his team one by one with one key; the other team plays cards on the grass",
+"cam": "3/4, slide along the line",
+"t": 17.84
+},
+{
+"k": 18,
+"w": 81,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the last one is wound: TWEET! HALF TIME \u2014 both teams already sit eating orange slices",
+"cam": "3/4 wide, push to the board",
+"t": 19.7
+},
+{
+"k": 19,
+"w": 87,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "FIELD: the striker sprints with the ball at the goal; pill 0:58 -> 1:00",
+"cam": "3/4 tracking",
+"t": 21.06
+},
+{
+"k": 20,
+"w": 92,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "he freezes mid-kick at the goal line; the ball rolls on and stops an inch before the line; the coach facepalms",
+"cam": "3/4 wide, push",
+"t": 22.0
+},
+{
+"k": 21,
+"w": 96,
+"loc": "rf",
+"night": 0,
+"tod": 2,
+"what": "STREET at sunset: dad in a headband jogs past the houses, waving to neighbours",
+"cam": "3/4 tracking",
+"t": 23.18
+},
+{
+"k": 22,
+"w": 103,
+"loc": "rf",
+"night": 0,
+"tod": 2,
+"what": "he freezes mid-stride under the corner street lamp (ring RED)",
+"cam": "3/4 wide, push",
+"t": 24.74
+},
+{
+"k": 23,
+"w": 109,
+"loc": "rf",
+"night": 0,
+"tod": 3,
+"what": "next morning, same corner: a bird on his head, the newspaper stuck under his arm; mom comes with coffee and the key",
+"cam": "3/4 medium, push",
+"t": 25.9
+},
+{
+"k": 24,
+"w": 114,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "NURSERY: a nurse with a magnifying glass searches the newborn hero's back: nothing \u2014 ?",
+"cam": "3/4 medium, push",
+"t": 27.14
+},
+{
+"k": 25,
+"w": 121,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the hero (now 9) cartwheels around frozen dad at the corner and shows his clean back, thumb over the shoulder",
+"cam": "3/4 wide",
+"t": 28.62
+},
+{
+"k": 26,
+"w": 126,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "SCHOOL FIELD: tag \u2014 every kid frozen mid-run in silly poses (rings RED)",
+"cam": "3/4 wide, slide",
+"t": 29.68
+},
+{
+"k": 27,
+"w": 133,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the hero taps them one by one: TAG! TAG! TAG!; one frozen kid tips over",
+"cam": "3/4 tracking",
+"t": 31.72
+},
+{
+"k": 28,
+"w": 138,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "BEDROOM 2:00 a.m.: the hero wide awake, his block tower reaches the ceiling; pill NIGHTS AWAKE 3,650",
+"cam": "3/4 wide, push",
+"t": 32.72
+},
+{
+"k": 29,
+"w": 145,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "PARK: mom jogs, determined; the hero runs backwards in front of her, waving; pill LAP 1",
+"cam": "3/4 tracking",
+"t": 34.52
+},
+{
+"k": 30,
+"w": 156,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "LAP 3: mom drags herself up the slide ladder after him",
+"cam": "3/4 medium",
+"t": 36.64
+},
+{
+"k": 31,
+"w": 159,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "mom frozen halfway down the slide (ring RED); the hero at the bottom shrugs",
+"cam": "3/4 wide, push",
+"t": 37.4
+},
+{
+"k": 32,
+"w": 165,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "mom asleep on the slide with a blissful smile; a queue of kids waits at the top, a bird on her head",
+"cam": "3/4 medium, push",
+"t": 38.62
+},
+{
+"k": 33,
+"w": 176,
+"loc": "rf",
+"night": 0,
+"tod": 4,
+"what": "HOUSE: dad cranks mom's key with both hands like starting a lawnmower; pill x2",
+"cam": "3/4 two-shot",
+"t": 40.66
+},
+{
+"k": 34,
+"w": 183,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "STREET: mom in running gear sprints after the laughing hero",
+"cam": "3/4 tracking",
+"t": 42.22
+},
+{
+"k": 35,
+"w": 191,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "SQUARE: the gold truck rolls in; the man in the gold suit steps out, arms wide, sparkles",
+"cam": "3/4 low, push",
+"t": 43.32
+},
+{
+"k": 36,
+"w": 200,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the truck side opens like a shop window: rows of glowing golden keys; the crowd: WOW",
+"cam": "3/4 slide along the display",
+"t": 45.42
+},
+{
+"k": 37,
+"w": 207,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "he holds a golden key by his face and winks",
+"cam": "medium close, push",
+"t": 47.18
+},
+{
+"k": 38,
+"w": 215,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "price card $50 + YOUR OLD KEY; a neighbour drops her brass key and a bill into his bucket",
+"cam": "3/4 two-shot",
+"t": 49.12
+},
+{
+"k": 39,
+"w": 221,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the frail 81-year-old mayor on a cane; the man winds him with a golden key",
+"cam": "3/4 medium",
+"t": 50.88
+},
+{
+"k": 40,
+"w": 228,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the mayor does a backflip, the cane flies, the crowd cheers",
+"cam": "3/4 wide",
+"t": 52.62
+},
+{
+"k": 41,
+"w": 234,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "a long queue; the bucket overflows with brass keys; pill KEYS 0 -> 900; the man counts cash",
+"cam": "3/4 wide, push to the bucket",
+"t": 53.74
+},
+{
+"k": 42,
+"w": 244,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "mom with two golden keys lifts the hero's hood and peers at his back with a magnifier; he rolls his eyes",
+"cam": "3/4 two-shot",
+"t": 55.94
+},
+{
+"k": 43,
+"w": 252,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "STREET: grandma sprints past the neighbours like an athlete; pill 0:00 -> 2:00, LAP 7",
+"cam": "3/4 tracking",
+"t": 57.56
+},
+{
+"k": 44,
+"w": 261,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "SQUARE: people freeze one by one like dominoes (rings flip RED in a row)",
+"cam": "3/4 wide, slide",
+"t": 60.08
+},
+{
+"k": 45,
+"w": 265,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the whole square frozen; a pigeon walks between them",
+"cam": "high wide, crane",
+"t": 61.1
+},
+{
+"k": 46,
+"w": 267,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "STREET: dad freezes behind his mower; the mower rolls on alone into the hedge",
+"cam": "3/4 medium",
+"t": 61.8
+},
+{
+"k": 47,
+"w": 272,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "PORCH: mom frozen mid-yawn, arms stretched",
+"cam": "3/4 medium, push",
+"t": 63.28
+},
+{
+"k": 48,
+"w": 280,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "close: the golden key in grandma's back turns BACKWARDS by itself, sparks, CREAK",
+"cam": "close detail -> pull back",
+"t": 64.8
+},
+{
+"k": 49,
+"w": 286,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "sparks stream up from the backs of all the frozen people; the clock tower hands spin",
+"cam": "high wide",
+"t": 66.84
+},
+{
+"k": 50,
+"w": 295,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "RIVER: the man tips the bucket off the bridge: a waterfall of brass keys, SPLASH",
+"cam": "3/4 wide",
+"t": 68.76
+},
+{
+"k": 51,
+"w": 306,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "close: the one real brass key on a chain on his chest; he pats it",
+"cam": "detail, push",
+"t": 70.58
+},
+{
+"k": 52,
+"w": 313,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "rise to his smug grin",
+"cam": "medium close",
+"t": 72.24
+},
+{
+"k": 53,
+"w": 319,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "STREET: he carries a TV past frozen dad; the truck full of TVs; the hero behind a hedge clenches his fists",
+"cam": "3/4 wide, hero in the foreground",
+"t": 73.34
+},
+{
+"k": 54,
+"w": 328,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "POLICE STATION: the hero bursts in, hopeful",
+"cam": "3/4 medium",
+"t": 75.5
+},
+{
+"k": 55,
+"w": 332,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the chief frozen with a donut halfway to his mouth; a cop frozen mid-sip; the hero pokes him",
+"cam": "3/4 medium, push",
+"t": 76.48
+},
+{
+"k": 56,
+"w": 343,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "PORCH: the hero cranks the golden key in frozen mom's back with all his strength",
+"cam": "3/4 two-shot",
+"t": 78.82
+},
+{
+"k": 57,
+"w": 351,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the key spins backwards and sparks blow the hero's hair back",
+"cam": "close, push",
+"t": 80.56
+},
+{
+"k": 58,
+"w": 355,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "SQUARE: the hero leaps for the key on the man's chest",
+"cam": "3/4 low",
+"t": 81.6
+},
+{
+"k": 59,
+"w": 360,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the man holds him up by the hood at arm's length, grinning; the hero kicks the air",
+"cam": "3/4 two-shot low",
+"t": 82.78
+},
+{
+"k": 60,
+"w": 368,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the dangling hero's hand reaches the money bag in the man's other hand",
+"cam": "close, push",
+"t": 84.2
+},
+{
+"k": 61,
+"w": 379,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "he grabs it, drops and runs off with the bag; the man's jaw drops",
+"cam": "3/4 wide",
+"t": 85.88
+},
+{
+"k": 62,
+"w": 385,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the man chases him, furious",
+"cam": "3/4 tracking",
+"t": 87.1
+},
+{
+"k": 63,
+"w": 395,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "FOUNTAIN: the chase around the fountain; pill LAP 1",
+"cam": "high wide",
+"t": 89.2
+},
+{
+"k": 64,
+"w": 400,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the clock tower minute hand jumps a whole hour each lap; pill -1 HOUR",
+"cam": "3/4 low on the tower",
+"t": 90.24
+},
+{
+"k": 65,
+"w": 409,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the hero glances at the man's chest key and gets an idea",
+"cam": "medium, push",
+"t": 92.26
+},
+{
+"k": 66,
+"w": 421,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "they circle on opposite sides of the fountain",
+"cam": "high wide",
+"t": 94.94
+},
+{
+"k": 67,
+"w": 428,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the man's fingertips almost touch the hood every time",
+"cam": "3/4 medium",
+"t": 96.2
+},
+{
+"k": 68,
+"w": 437,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "LAP 5: the man sweating",
+"cam": "3/4 tracking",
+"t": 98.18
+},
+{
+"k": 69,
+"w": 442,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "LAP 12: he flings off the gold jacket, it flies into the fountain",
+"cam": "3/4 medium",
+"t": 99.4
+},
+{
+"k": 70,
+"w": 450,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "LAP 20: slower",
+"cam": "3/4 side",
+"t": 101.22
+},
+{
+"k": 71,
+"w": 454,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "and slower: legs barely lift",
+"cam": "3/4 closer",
+"t": 102.08
+},
+{
+"k": 72,
+"w": 456,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "and slower: almost stopped; the hero jogs backwards, waving",
+"cam": "3/4",
+"t": 102.78
+},
+{
+"k": 73,
+"w": 459,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "CLIMAX: the last lunge \u2014 frozen in mid-air, one foot on the rim (ring RED)",
+"cam": "3/4 low, slow push",
+"t": 103.8
+},
+{
+"k": 74,
+"w": 467,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "close: his fingertips an inch from the hood; the hero peeks back",
+"cam": "close",
+"t": 105.22
+},
+{
+"k": 75,
+"w": 472,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the hero climbs the fountain and lifts the chain key off his neck",
+"cam": "3/4 medium",
+"t": 106.18
+},
+{
+"k": 76,
+"w": 483,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "POLICE: the hero winds the chief; the donut finally reaches his mouth",
+"cam": "3/4 medium",
+"t": 108.08
+},
+{
+"k": 77,
+"w": 488,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "PORCH: mom finishes her yawn, dad beside her, both hug the hero",
+"cam": "3/4 two-shot",
+"t": 109.08
+},
+{
+"k": 78,
+"w": 492,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "SQUARE: the hero zips from person to person; pill WOUND 0 -> 900",
+"cam": "high wide",
+"t": 109.92
+},
+{
+"k": 79,
+"w": 496,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the hero's winding arm hangs like a noodle",
+"cam": "3/4 medium",
+"t": 111.18
+},
+{
+"k": 80,
+"w": 500,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the rest of him sprints off to the next person, fresh",
+"cam": "3/4 tracking",
+"t": 112.1
+},
+{
+"k": 81,
+"w": 505,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "RIVER: a fire-truck crane lifts a giant magnet with a cluster of brass keys",
+"cam": "3/4 wide",
+"t": 113.08
+},
+{
+"k": 82,
+"w": 515,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "INTERROGATION: a cop cranks the frozen man for five minutes; pill 0:05:00",
+"cam": "3/4 medium",
+"t": 115.18
+},
+{
+"k": 83,
+"w": 528,
+"loc": "rf",
+"night": 0,
+"tod": 5,
+"what": "the man raises a finger 'one wind lasts a mon...' and freezes mid-word; the cop facepalms",
+"cam": "3/4 two-shot",
+"t": 117.98
+},
+{
+"k": 84,
+"w": 535,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "BEDROOM 2:00 a.m.: the hero wide awake on his bed; mom sits down beside him",
+"cam": "3/4 wide, push",
+"t": 119.62
+},
+{
+"k": 85,
+"w": 545,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "mom strokes his hair, looks at him tenderly",
+"cam": "3/4 medium",
+"t": 121.74
+},
+{
+"k": 86,
+"w": 558,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "close mom: proud smile, a tear",
+"cam": "close, slow push",
+"t": 124.28
+},
+{
+"k": 87,
+"w": 561,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "the hero bounces on the bed, taps her shoulder: tag?",
+"cam": "3/4 medium",
+"t": 124.96
+},
+{
+"k": 88,
+"w": 570,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "mom sighs, turns her back: her keyhole; the hero picks up the key",
+"cam": "3/4 medium",
+"t": 126.52
+},
+{
+"k": 89,
+"w": 575,
+"loc": "rf",
+"night": 1,
+"tod": 1,
+"what": "'Wind me up.' \u2014 she smiles over her shoulder; he cranks; camera pulls out of the window; music up",
+"cam": "3/4 -> pull out",
+"t": 127.82
+}
+]

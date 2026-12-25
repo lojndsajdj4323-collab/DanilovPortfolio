@@ -1,0 +1,275 @@
+{
+  "name": "Corporate RAG - Google Drive Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "mode": "id",
+          "value": "={{$env.GOOGLE_DRIVE_FOLDER_ID}}"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "application/pdf"
+        },
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "id": "gdtr",
+      "name": "Google Drive Trigger - Knowledge Base",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REDACTED_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 - knowledge base"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "mode": "id",
+          "value": "={{$env.GOOGLE_DRIVE_FOLDER_ID}}"
+        },
+        "event": "fileUpdated",
+        "options": {
+          "fileType": "application/pdf"
+        },
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "id": "gdtu",
+      "name": "Google Drive Trigger - Knowledge Base Updated",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        190
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REDACTED_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 - knowledge base"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "fileId": "={{$json.id}}",
+        "options": {
+          "binaryPropertyName": "data",
+          "fileName": "={{$json.name}}"
+        }
+      },
+      "id": "gdd",
+      "name": "Google Drive - Download PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        270,
+        80
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REDACTED_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 - knowledge base"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {
+          "joinPages": true,
+          "keepSource": "both"
+        }
+      },
+      "id": "pdf",
+      "name": "Extract From File - PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        530,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const created=$('Google Drive Trigger - Knowledge Base').all();\nconst updated=$('Google Drive Trigger - Knowledge Base Updated').all();\nconst source=(created.length ? created[0] : updated[0]).json;\nconst text=$json.text || $json.data || $json.content || '';\nif (!text || text.length < 20) throw new Error('empty_or_unreadable_document');\nconst access = String(source.name || '').toLowerCase().includes('[sales]') ? ['sales'] : String(source.name || '').toLowerCase().includes('[security]') ? ['security'] : ['support'];\nreturn [{json:{document_id:String(source.id),title:String(source.name),version:String(source.version || source.modifiedTime || '1'),content:String(text),access_groups:access,source_url:source.webViewLink || '',source_file_id:String(source.id)}}];"
+      },
+      "id": "meta",
+      "name": "Build Document Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        790,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.RAG_BACKEND_URL}}/v1/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Service-Token",
+              "value": "={{$env.SERVICE_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "ri",
+      "name": "Index Version and Activate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1070,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$env.TELEGRAM_ADMIN_CHAT_ID}}",
+        "text": "={{`Google Drive document ${$json.title || $json.document_id} indexed. Version ${$json.version}, chunks ${$json.chunks_indexed}.`}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "ops",
+      "name": "Notify Index Result",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1330,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot - portfolio"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger - Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "Google Drive - Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger - Knowledge Base Updated": {
+      "main": [
+        [
+          {
+            "node": "Google Drive - Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive - Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract From File - PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract From File - PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Build Document Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Document Metadata": {
+      "main": [
+        [
+          {
+            "node": "Index Version and Activate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index Version and Activate": {
+      "main": [
+        [
+          {
+            "node": "Notify Index Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "errorWorkflow": "REDACTED_ERROR_WORKFLOW_ID"
+  },
+  "versionId": "portfolio-corporate-rag---google-drive-ingestion",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "portfolio",
+    "rag",
+    "google-drive",
+    "ingestion"
+  ]
+}

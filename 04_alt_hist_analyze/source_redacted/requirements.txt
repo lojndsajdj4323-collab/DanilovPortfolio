@@ -1,0 +1,9 @@
+customtkinter
+Pillow
+selenium
+requests
+psutil
+openai
+anthropic
+pygame
+playsound

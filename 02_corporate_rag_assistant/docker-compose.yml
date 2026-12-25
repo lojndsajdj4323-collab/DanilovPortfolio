@@ -1,0 +1,25 @@
+services:
+  rag-api:
+    build:
+      context: ..
+      dockerfile: 02_corporate_rag_assistant/backend/Dockerfile
+    working_dir: /app
+    command: uvicorn app:APP --host 0.0.0.0 --port 8000
+    ports: ["8002:8000"]
+    env_file: .env
+    volumes:
+      - ./backend:/app
+      - ../shared:/app/shared:ro
+      - ./fixtures:/app/fixtures:ro
+      - rag_data:/data
+    depends_on:
+      - qdrant
+
+  qdrant:
+    image: qdrant/qdrant:v1.16.2
+    ports: ["6333:6333"]
+    volumes:
+      - qdrant_data:/qdrant/storage
+volumes:
+  rag_data:
+  qdrant_data:

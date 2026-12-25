@@ -1,0 +1,18 @@
+# Local secrets and runtime files
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.sqlite3*
+*.db
+.DS_Store
+data/
+credentials*.json
+
+# Build artifacts
+*.zip
+dist/

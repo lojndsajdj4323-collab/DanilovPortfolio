@@ -1,0 +1,72 @@
+{
+  "observed_at": "2026-12-25",
+  "source_project": "AltHistAnalyze local production snapshot (redacted)",
+  "note": "Technical repository metrics from the local snapshot. They are not external business KPIs.",
+  "metrics": {
+    "primary_python_modules": 13,
+    "primary_prompt_files": 3,
+    "project_stages": [
+      "created",
+      "analysis_done",
+      "ideas_selected",
+      "titles_done",
+      "title_selected",
+      "thumbnails_done"
+    ],
+    "channel_snapshot_tabs": [
+      "latest",
+      "popular"
+    ],
+    "automated_llm_tabs_in_core": [
+      "chatgpt",
+      "claude"
+    ],
+    "manual_mode_llm_services": [
+      "ChatGPT",
+      "Gemini",
+      "Claude"
+    ],
+    "script_pipeline_steps": [
+      "Claude draft",
+      "ChatGPT review",
+      "Claude final"
+    ],
+    "quality_thresholds": {
+      "minimum_research_words": 2000,
+      "minimum_script_words": 3500,
+      "maximum_script_words": 7000,
+      "target_script_words": [
+        4000,
+        6000
+      ],
+      "minimum_title_chars": 15,
+      "maximum_title_chars": 100
+    },
+    "thumbnail_generation": {
+      "variants_per_prompt": 2,
+      "max_workers": 6,
+      "retry_limit": 3,
+      "batch_timeout_seconds": 300
+    },
+    "project_artifacts": [
+      "project.json",
+      "screenshots/",
+      "results/",
+      "thumbnails/"
+    ],
+    "secret_redaction": {
+      "source_archive_had_hardcoded_credentials": true,
+      "portfolio_copy_contains_credentials": false
+    },
+    "source_pack": {
+      "path": "source_redacted/",
+      "files": 23,
+      "python_files": 13,
+      "json_files": 2,
+      "prompt_files": 5,
+      "total_lines": 10845,
+      "includes": "active analysis, browser automation, resume state, research, scriptwriter, GUI and QA modules",
+      "excludes": "secrets, private channels, browser profiles, screenshots and generated outputs"
+    }
+  }
+}

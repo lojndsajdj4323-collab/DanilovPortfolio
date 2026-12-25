@@ -1,0 +1,110 @@
+{
+  "name": "Corporate RAG - Feedback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio/rag/feedback",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fw",
+      "name": "RAG Feedback Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.RAG_BACKEND_URL}}/v1/feedback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Service-Token",
+              "value": "={{$env.SERVICE_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json.body ?? $json)}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "fp",
+      "name": "Persist Feedback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify($json)}}",
+        "options": {}
+      },
+      "id": "fr",
+      "name": "Return Feedback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RAG Feedback Webhook": {
+      "main": [
+        [
+          {
+            "node": "Persist Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist Feedback": {
+      "main": [
+        [
+          {
+            "node": "Return Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "errorWorkflow": "REDACTED_ERROR_WORKFLOW_ID"
+  },
+  "versionId": "portfolio-corporate-rag---feedback",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "portfolio",
+    "rag",
+    "feedback"
+  ]
+}

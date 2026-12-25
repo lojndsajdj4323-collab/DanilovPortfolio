@@ -1,0 +1,146 @@
+{
+  "name": "AI Sales Agent - Telegram Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "st",
+      "name": "Telegram Trigger - Sales Lead",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot - portfolio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const message=$json.message || {};\nif (!message.text || !message.chat?.id) throw new Error('Telegram message text and chat id are required');\nreturn [{json:{event_id:`tg-${message.chat.id}-${message.message_id}`,channel:'telegram',customer:{external_id:String(message.from?.id || message.chat.id),name:message.from?.first_name || 'Telegram user'},message:message.text,telegram_chat_id:String(message.chat.id)}}];"
+      },
+      "id": "sn",
+      "name": "Normalize Telegram Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SALES_INTAKE_PUBLIC_URL}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "sp",
+      "name": "POST Sales Intake Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$(\"Normalize Telegram Lead\").first().json.telegram_chat_id}}",
+        "text": "={{$json.status === \"needs_clarification\" ? $json.message : \"Заявка принята. Менеджер подготовит предложение после проверки каталога.\"}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "ss",
+      "name": "Telegram Acknowledgement",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot - portfolio"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger - Sales Lead": {
+      "main": [
+        [
+          {
+            "node": "Normalize Telegram Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Telegram Lead": {
+      "main": [
+        [
+          {
+            "node": "POST Sales Intake Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Sales Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Telegram Acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "errorWorkflow": "REDACTED_ERROR_WORKFLOW_ID"
+  },
+  "versionId": "portfolio-ai-sales-agent---telegram-intake",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "portfolio",
+    "sales",
+    "telegram"
+  ]
+}

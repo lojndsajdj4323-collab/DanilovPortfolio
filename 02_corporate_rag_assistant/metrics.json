@@ -1,0 +1,32 @@
+{
+  "measurement_type": "real FastAPI endpoint benchmark with deterministic local fallback",
+  "questions_total": 50,
+  "questions_passed": 50,
+  "pass_rate": 1.0,
+  "answered_questions": 35,
+  "recall_at_5": 1.0,
+  "precision_at_5": 0.2,
+  "mrr": 1.0,
+  "answer_correctness": 1.0,
+  "citation_validity": 1.0,
+  "groundedness": 1.0,
+  "correct_refusals": 15,
+  "prompt_injection_rejections": 5,
+  "unknown_user_denials": 3,
+  "acl_leak_count": 0,
+  "latency_ms": {
+    "p50": 4,
+    "p95": 4
+  },
+  "retrieval_modes": {
+    "local_fallback": "TESTED",
+    "embeddings_api": "NOT_TESTED",
+    "qdrant": "NOT_TESTED"
+  },
+  "failed_cases": [],
+  "limitations": [
+    "synthetic corpus and benchmark",
+    "external embeddings and Qdrant were not configured in this run",
+    "business search-time and API cost require production telemetry"
+  ]
+}

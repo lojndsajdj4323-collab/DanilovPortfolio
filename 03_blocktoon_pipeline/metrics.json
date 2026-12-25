@@ -1,0 +1,58 @@
+{
+  "observed_at": "2026-12-25",
+  "source_project": "Blocktoon local production snapshot (redacted)",
+  "note": "Technical repository metrics from the local snapshot. They are not external business KPIs.",
+  "metrics": {
+    "engine_version": "0.1.2",
+    "active_episode_folders": 3,
+    "active_episodes": [
+      "V218-wind-up-key",
+      "V219-million-words",
+      "V220-hiccup"
+    ],
+    "v218": {
+      "animate_py_lines": 5546,
+      "planned_shots": 90,
+      "voice_word_entries": 578,
+      "faces_w_json_top_level_keys": 59,
+      "storyboard_voice_seconds": 128.5,
+      "word_timing_last_end_seconds": 128.38,
+      "aspect": "9x16",
+      "look_choice": "T_ref1"
+    },
+    "pipeline_commands": [
+      "new",
+      "dry",
+      "mid",
+      "draft",
+      "final",
+      "shots",
+      "build"
+    ],
+    "segment_target_seconds": [
+      9,
+      12
+    ],
+    "segment_stills_per_shot": 3,
+    "motion_qa_thresholds": {
+      "jump_units": 1.2,
+      "spin_degrees": 45.0,
+      "slide_units_per_frame": 0.25
+    },
+    "final_outputs": {
+      "vertical": "1080x1920",
+      "4k": "2160x3840"
+    },
+    "source_pack": {
+      "path": "source_redacted/",
+      "files": 96,
+      "python_files": 84,
+      "json_files": 3,
+      "total_lines": 26203,
+      "includes": "full reviewable V218 Python and shell source for engine, episode assembly and QA",
+      "excludes": "secrets, local paths, binary/media assets, private Roblox asset IDs",
+      "shell_files": 6,
+      "normalization_note": "Portfolio snapshot fixes the stale 2160x2880 ep.sh command to the 9:16 2160x3840 output used by make_4k.py."
+    }
+  }
+}

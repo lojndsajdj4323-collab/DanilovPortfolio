@@ -1,0 +1,61 @@
+Create a 16:9 YouTube thumbnail in the style of a bright restored antique 19th century European hand-colored lithograph / engraved historical atlas plate, optimized for viral YouTube clickability. Full-bleed image filling the entire 16:9 frame edge to edge, no paper border, no frame, no margins.
+
+A tall medieval European fortress-castle looms huge and close in the foreground, filling about two-thirds of the frame, shot from a low heroic angle, dominating the image. Spreading out behind and below it, a darker ruined world: deep dark ruined masonry, broken walls, shattered stone blocks, burned leafless trees, shadowed ruins, small village houses and scattered medieval buildings far below, distant mountains across the horizon.
+
+Antique 19th century European lithograph, hand-colored engraved illustration, fine black etching lines, dry brush ink shading, vintage paper texture, but restored, bright, vivid, and color-enhanced rather than faded or museum-muted.
+
+Bright restored hand-colored lithograph colors, vivid warm pastel pigments, high chroma for a nineteenth-century print, rich peach-orange clouds, pale blue sky, warm sunlit ivory stone, saturated orange-red roofs, lively yellow-green vegetation, deep dark brown-black ruins in foreground, stronger local contrast, brighter highlights, cleaner color separation, crisp black engraving lines, restored and color-enhanced antique print look, not faded, not muted, not dusty, not washed out.
+
+The castle must be the brightest and cleanest object in the image, lit by warm sunlight, with strong separation from the background. The surrounding world should feel darker, more ruined, and more suspicious. The left ruins should be noticeably darker than the center and right side. The sky must feel luminous and warm, not pale and flat.
+
+Add a strong dark bottom gradient across the lower third, subtle black vignette, darker lower band behind the title area, smooth fade upward, high contrast support for text.
+
+Add one bright curved red arrow in the upper center-left area, pointing downward toward the upper-middle part of the castle.
+
+Place huge bold Russian text across the bottom in exactly two lines:
+Top line: "ПОЧЕМУ КРЕПОСТИ"
+Bottom line: "ЕВРОПЫ УЦЕЛЕЛИ?"
+
+Typography: extremely bold ultra-condensed sans serif, similar to Anton / Bebas Neue Heavy / Impact Condensed, uppercase Cyrillic, top line bright white, bottom line intense vivid red, thick black outline, strong black shadow, very tight letter spacing, maximum readability on mobile, bottom line larger and more aggressive.
+
+No modern elements, no photorealism, no glossy 3D render, no dull faded museum colors, no weak contrast, no fantasy monsters, no sci-fi, no watermark, no logo, no extra text.
+
+All tone and shadow built from engraved hatching lines (cross-hatching, parallel hatching, stippling), NOT from smooth digital gradients; the sky is built from horizontal hatching lines, not a smooth gradient. Limited hand-coloring: a few flat washes of pigment laid over the linework, like a 19th-century colorist, not full digital color. Aged cream laid-paper grain across the whole image, faint hand-pulled print character. Everything in frame belongs to the object period only: no modern machinery, no excavator, no rubber-tyred vehicles, no concrete, no power lines, no plastic. No smooth airbrushed digital render, no glossy plastic sheen, no 3D, no photorealism, no comic cel-shading. Hero is a man-made object with a recognizable silhouette (building, tower, dome, ship, gate, bridge, structure) — never a texture or a surface: no soil cross-section, no stratigraphy bands, no close-up of bare masonry, no quarry terraces, no bare hill or empty field as the hero. Period human figures are present and active in the scene for life and scale, seen from behind or three-quarter, engraved hatching on faces and clothing. No close-up human face, no centered front-facing portrait. Slightly off-center composition, three-quarter angle, no perfect symmetry.
+
+
+
+Create a 16:9 YouTube thumbnail in the style of a bright restored antique 19th century European hand-colored lithograph / engraved historical atlas plate, optimized for viral YouTube clickability. Full-bleed image filling the entire 16:9 frame edge to edge, no paper border, no frame, no margins.
+
+SCENE:
+A grand European architectural ensemble showing clear visual contrast between older practical buildings and a newly imposed fake "ancient" monumental facade. The central structure should be suspiciously grand, symmetrical, and mythic-looking — like invented antique architecture forced onto a real historical city. Include visible signs of replacement: demolished older masonry in the foreground, fragments of simpler real buildings, torn foundations, piles of broken stone, and in the center a newly elevated monumental pseudo-ancient facade or palace-like fortress dominating the scene. The image must imply that real architecture was overwritten by an invented official style.
+
+COMPOSITION:
+The fake monumental structure looms huge and close in the foreground, filling about two-thirds of the frame, shot from a low heroic angle, as the cleanest and brightest object. Spreading out behind and in the darker side areas: ruined remnants of the older built environment, broken arches, demolished walls, scattered blocks, dead trees, traces of erasure. The central imposed architecture should feel too polished, too theatrical, too ideologically designed. The scene must instantly communicate substitution, falsification, and architectural mythmaking.
+
+STYLE:
+bright restored antique 19th century European lithograph, hand-colored engraved historical illustration, fine black etching lines, dry brush ink shading, vintage paper texture, but restored, bright, vivid, and color-enhanced rather than faded or museum-muted.
+
+COLOR TREATMENT:
+bright restored hand-colored lithograph colors, vivid warm pastel pigments, high chroma for a nineteenth-century print, rich peach-orange clouds, pale blue sky, warm sunlit ivory stone, saturated orange-red roofs, lively yellow-green vegetation, deep dark brown-black ruins in foreground, stronger local contrast, brighter highlights, cleaner color separation, crisp black engraving lines, restored and color-enhanced antique print look, not faded, not muted, not dusty, not washed out.
+
+MYSTERY CUE:
+Add one bright curved red arrow pointing toward the most suspicious imposed architectural element — an oversized facade, a newly inserted triumphal section, an impossible decorative wall, or a freshly rebuilt monumental tower.
+
+BOTTOM AREA:
+Add a strong dark bottom gradient across the lower third, subtle black vignette, darker lower band behind the title area, smooth fade upward, high contrast support for text.
+
+TEXT:
+Place huge bold Russian text across the bottom in exactly two lines:
+Top line: "КТО ПОДМЕНИЛ"
+Bottom line: "РЕАЛЬНУЮ АРХИТЕКТУРУ?"
+
+Typography:
+extremely bold ultra-condensed sans serif, similar to Anton / Bebas Neue Heavy / Impact Condensed, uppercase Cyrillic, top line bright white, bottom line intense vivid red, thick black outline, strong black shadow, very tight letter spacing, maximum readability on mobile, bottom line larger and more aggressive.
+
+MOOD:
+fake antiquity, invented architecture, erased real buildings, imposed historical myth, official narrative deception.
+
+ABSOLUTE RULES:
+No modern elements, no photorealism, no glossy 3D render, no sci-fi, no fantasy monsters, no watermark, no logo, no extra text.
+
+All tone and shadow built from engraved hatching lines (cross-hatching, parallel hatching, stippling), NOT from smooth digital gradients; the sky is built from horizontal hatching lines, not a smooth gradient. Limited hand-coloring: a few flat washes of pigment laid over the linework, like a 19th-century colorist, not full digital color. Aged cream laid-paper grain across the whole image, faint hand-pulled print character. Everything in frame belongs to the object period only: no modern machinery, no excavator, no rubber-tyred vehicles, no concrete, no power lines, no plastic. No smooth airbrushed digital render, no glossy plastic sheen, no 3D, no photorealism, no comic cel-shading. Hero is a man-made object with a recognizable silhouette (building, tower, dome, ship, gate, bridge, structure) — never a texture or a surface: no soil cross-section, no stratigraphy bands, no close-up of bare masonry, no quarry terraces, no bare hill or empty field as the hero. Period human figures are present and active in the scene for life and scale, seen from behind or three-quarter, engraved hatching on faces and clothing. No close-up human face, no centered front-facing portrait. Slightly off-center composition, three-quarter angle, no perfect symmetry.

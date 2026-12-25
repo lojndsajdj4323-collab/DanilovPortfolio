@@ -1,0 +1,95 @@
+services:
+  n8n:
+    image: n8nio/n8n:2.50.20
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: 0.0.0.0
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY}
+      SALES_BACKEND_URL: http://sales-api:8000
+      RAG_BACKEND_URL: http://rag-api:8000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?set SERVICE_API_TOKEN}
+      APPROVER_IDS: ${APPROVER_IDS:?set APPROVER_IDS}
+      APPROVAL_WEBHOOK_SECRET: ${APPROVAL_WEBHOOK_SECRET:?set APPROVAL_WEBHOOK_SECRET}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      DEFAULT_RAG_GROUP: ${DEFAULT_RAG_GROUP:-support}
+      TELEGRAM_ROLE_MAP_JSON: ${TELEGRAM_ROLE_MAP_JSON:-{}}
+      SALES_INTAKE_PUBLIC_URL: ${SALES_INTAKE_PUBLIC_URL:-http://n8n:5678/webhook/portfolio/sales/intake}
+      BITRIX24_WEBHOOK_URL: ${BITRIX24_WEBHOOK_URL:-}
+      BITRIX24_RESPONSIBLE_ID: ${BITRIX24_RESPONSIBLE_ID:-1}
+      BITRIX24_WON_STAGE: ${BITRIX24_WON_STAGE:-WON}
+      GOOGLE_DRIVE_FOLDER_ID: ${GOOGLE_DRIVE_FOLDER_ID:-REDACTED_FOLDER_ID}
+      TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID:-REDACTED_CHAT_ID}
+      TELEGRAM_ADMIN_CHAT_ID: ${TELEGRAM_ADMIN_CHAT_ID:-REDACTED_CHAT_ID}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - sales-api
+      - rag-api
+
+  sales-api:
+    build:
+      context: .
+      dockerfile: 01_ai_sales_agent/backend/Dockerfile
+    working_dir: /app
+    command: uvicorn app:APP --host 0.0.0.0 --port 8000
+    environment:
+      SALES_DB_PATH: /data/sales.sqlite3
+      CATALOG_PATH: /app/fixtures/catalog.json
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?set SERVICE_API_TOKEN}
+      RAG_USER_GROUP_MAP_JSON: ${RAG_USER_GROUP_MAP_JSON:?set RAG_USER_GROUP_MAP_JSON}
+      ALLOW_DETERMINISTIC_FALLBACK: ${ALLOW_DETERMINISTIC_FALLBACK:-false}
+      ALLOW_EXTERNAL_MOCKS: ${ALLOW_EXTERNAL_MOCKS:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-https://api.openai.com/v1/chat/completions}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      BITRIX24_WEBHOOK_URL: ${BITRIX24_WEBHOOK_URL:-}
+      BITRIX24_RESPONSIBLE_ID: ${BITRIX24_RESPONSIBLE_ID:-}
+      BITRIX24_NEW_STAGE: ${BITRIX24_NEW_STAGE:-NEW}
+    volumes:
+      - ./01_ai_sales_agent/backend:/app
+      - ./shared:/app/shared:ro
+      - ./01_ai_sales_agent/fixtures:/app/fixtures:ro
+      - sales_data:/data
+
+  rag-api:
+    build:
+      context: .
+      dockerfile: 02_corporate_rag_assistant/backend/Dockerfile
+    working_dir: /app
+    command: uvicorn app:APP --host 0.0.0.0 --port 8000
+    environment:
+      RAG_DB_PATH: /data/rag.sqlite3
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?set SERVICE_API_TOKEN}
+      ALLOW_DETERMINISTIC_FALLBACK: ${ALLOW_DETERMINISTIC_FALLBACK:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-https://api.openai.com/v1/chat/completions}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      EMBEDDING_API_URL: ${EMBEDDING_API_URL:-https://api.openai.com/v1/embeddings}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-corporate_knowledge}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+    volumes:
+      - ./02_corporate_rag_assistant/backend:/app
+      - ./shared:/app/shared:ro
+      - ./02_corporate_rag_assistant/fixtures:/app/fixtures:ro
+      - rag_data:/data
+    depends_on:
+      - qdrant
+
+  qdrant:
+    image: qdrant/qdrant:v1.16.2
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  n8n_data:
+  sales_data:
+  rag_data:
+  qdrant_data:
