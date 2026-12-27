@@ -16,7 +16,6 @@ from shared.runtime import IntegrationError, JsonClient, authorize, connect, utc
 
 APP = FastAPI(title='Corporate RAG Assistant API', version='2.0.0')
 DB_PATH = os.getenv('RAG_DB_PATH', str(Path(__file__).resolve().parent / 'rag.sqlite3'))
-ALLOW_DETERMINISTIC_FALLBACK = os.getenv('ALLOW_DETERMINISTIC_FALLBACK', 'false').lower() == 'true'
 QDRANT_URL = os.getenv('QDRANT_URL', '').rstrip('/')
 QDRANT_COLLECTION = os.getenv('QDRANT_COLLECTION', 'corporate_knowledge')
 try:
@@ -125,12 +124,9 @@ def split_chunks(text: str, size: int = 110, overlap: int = 20) -> list[str]:
 
 
 def embed(text: str) -> Optional[list[float]]:
-    try:
-        return LLMClient(JsonClient()).embed(text)
-    except IntegrationError:
-        if not ALLOW_DETERMINISTIC_FALLBACK:
-            raise
+    if not os.getenv('LLM_API_KEY'):
         return None
+    return LLMClient(JsonClient()).embed(text)
 
 
 def qdrant_upsert(points: list[dict[str, Any]]):
@@ -167,6 +163,18 @@ def qdrant_search(query_vector: list[float], user_group: str, limit: int) -> Opt
     return response.get('result', [])
 
 
+def active_chunk_ids() -> set[str]:
+    """Return the authoritative active set used to guard remote vector results."""
+    with connect(DB_PATH) as c:
+        rows = c.execute(
+            'SELECT ch.chunk_id FROM chunks ch JOIN documents d '
+            'ON d.document_id=ch.document_id AND d.version=ch.version '
+            'WHERE ch.active=1 AND d.status=?',
+            ('active',),
+        ).fetchall()
+    return {row['chunk_id'] for row in rows}
+
+
 def acl_groups(groups: list[str], user_group: str) -> bool:
     return user_group in groups or '*' in groups
 
@@ -200,6 +208,23 @@ def ingest(doc: Document):
         raise HTTPException(400, 'empty_document')
     points = []
     with connect(DB_PATH) as c:
+        existing = c.execute(
+            'SELECT version, content_hash FROM documents WHERE document_id=? AND status=?',
+            (doc.document_id, 'active'),
+        ).fetchone()
+        if existing and existing['version'] == doc.version and existing['content_hash'] == content_hash:
+            return {
+                'ok': True,
+                'document_id': doc.document_id,
+                'version': doc.version,
+                'chunks_indexed': c.execute(
+                    'SELECT COUNT(*) FROM chunks WHERE document_id=? AND version=? AND active=1',
+                    (doc.document_id, doc.version),
+                ).fetchone()[0],
+                'content_hash': content_hash,
+                'status': 'already_active',
+                'deduplicated': True,
+            }
         c.execute('UPDATE documents SET status=? WHERE document_id=? AND status=?', ('superseded', doc.document_id, 'active'))
         c.execute('INSERT OR REPLACE INTO documents VALUES (?,?,?,?,?,?,?,?,?,?)', (doc.document_id, doc.title, doc.version, content_hash, doc.source_url, doc.source_file_id, json.dumps(doc.access_groups), 'staging', utcnow(), None))
         c.execute('DELETE FROM chunks WHERE document_id=? AND version=?', (doc.document_id, doc.version))
@@ -230,8 +255,7 @@ def ingest(doc: Document):
     return {'ok': True, 'document_id': doc.document_id, 'version': doc.version, 'chunks_indexed': len(chunks), 'content_hash': content_hash, 'status': 'active'}
 
 
-@APP.post('/v1/retrieve', dependencies=[Depends(authorize)])
-def retrieve(req: Retrieval):
+def _retrieve(req: Retrieval, *, write_log: bool = True):
     started = datetime.now(timezone.utc)
     query_id = req.query_id or 'q_' + hashlib.sha256((req.user_id + req.question + utcnow()).encode()).hexdigest()[:18]
     if not known_identity(req.user_id, req.user_group):
@@ -244,6 +268,7 @@ def retrieve(req: Retrieval):
         if query_vec:
             remote = qdrant_search(query_vec, req.user_group, max(1, min(req.top_k, 10)))
             if remote is not None:
+                active_ids = active_chunk_ids()
                 hits = [
                     {
                         'chunk_id': str(x.get('payload', {}).get('chunk_id') or x['id']),
@@ -254,7 +279,8 @@ def retrieve(req: Retrieval):
                         'access_groups': x.get('payload', {}).get('access_groups', []),
                     }
                     for x in remote
-                    if acl_groups(x.get('payload', {}).get('access_groups', []), req.user_group)
+                    if str(x.get('payload', {}).get('chunk_id') or x.get('id')) in active_ids
+                    and acl_groups(x.get('payload', {}).get('access_groups', []), req.user_group)
                 ]
         if not hits:
             with connect(DB_PATH) as c:
@@ -268,7 +294,7 @@ def retrieve(req: Retrieval):
                 text = row['text']
                 score = cosine(qv, json.loads(row['vector_json']))
                 lexical_matches = len(query_terms & {term for term in tokens(text) if len(term) >= 4})
-                # The local fallback keeps cosine ranking, then rescues a clear lexical match
+                # Local retrieval combines cosine ranking with clear lexical matches
                 # when at least two meaningful query terms occur in the same ACL-safe chunk.
                 if lexical_matches >= 2:
                     score = max(score, lexical_matches / max(1, len(query_terms)))
@@ -282,9 +308,15 @@ def retrieve(req: Retrieval):
         else:
             result = {'query_id': query_id, 'status': 'retrieved', 'hits': hits, 'escalation_reason': None}
     latency = int((datetime.now(timezone.utc) - started).total_seconds() * 1000)
-    with connect(DB_PATH) as c:
-        c.execute('INSERT INTO query_log(user_id,user_group,question,query_id,status,citations_json,latency_ms,created_at) VALUES (?,?,?,?,?,?,?,?)', (req.user_id, req.user_group, req.question, query_id, result['status'], json.dumps(result.get('hits', []), ensure_ascii=False), latency, utcnow()))
+    if write_log:
+        with connect(DB_PATH) as c:
+            c.execute('INSERT INTO query_log(user_id,user_group,question,query_id,status,citations_json,latency_ms,created_at) VALUES (?,?,?,?,?,?,?,?)', (req.user_id, req.user_group, req.question, query_id, result['status'], json.dumps(result.get('hits', []), ensure_ascii=False), latency, utcnow()))
     return {**result, 'latency_ms': latency}
+
+
+@APP.post('/v1/retrieve', dependencies=[Depends(authorize)])
+def retrieve(req: Retrieval):
+    return _retrieve(req)
 
 
 @APP.post('/v1/answer/validate', dependencies=[Depends(authorize)])
@@ -294,16 +326,17 @@ def validate_answer(req: AnswerValidation):
         hits = json.loads(row['citations_json'] or '[]') if row else []
         allowed = {x['chunk_id'] for x in hits}
     citations = [x for x in req.citation_chunk_ids if x in allowed]
+    citation_details = [hit for hit in hits if hit.get('chunk_id') in citations]
     if req.status == 'answered' and not citations:
         status, reason = 'no_evidence', 'citation_validation'
     else:
         status, reason = req.status, req.escalation_reason
-    return {'query_id': req.query_id, 'status': status, 'answer': req.answer if status == 'answered' else 'Нет подтверждённого ответа в доступной базе знаний. Вопрос передан ответственному.', 'citation_chunk_ids': citations, 'escalation_reason': reason}
+    return {'query_id': req.query_id, 'status': status, 'answer': req.answer if status == 'answered' else 'Нет подтверждённого ответа в доступной базе знаний. Вопрос передан ответственному.', 'citation_chunk_ids': citations, 'citations': citation_details, 'escalation_reason': reason}
 
 
 @APP.post('/v1/query', dependencies=[Depends(authorize)])
 def query(req: Query):
-    retrieved = retrieve(Retrieval(**req.model_dump()))
+    retrieved = _retrieve(Retrieval(**req.model_dump()), write_log=False)
     if retrieved['status'] != 'retrieved':
         result = {'query_id': retrieved['query_id'], 'status': retrieved['status'], 'answer': 'В актуальной базе знаний нет подтверждённого ответа. Вопрос передан ответственному.', 'citations': [], 'escalation_reason': retrieved['escalation_reason']}
     else:

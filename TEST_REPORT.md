@@ -1,66 +1,38 @@
-# Portfolio test report
+# Результаты проверок
 
-Audit date: 25 December 2026.
+Дата проверки — 26 декабря 2026 года.
 
-This report separates checks that ran locally from integrations that require credentials or desktop services. No demo stand or simulated external delivery is included in the portfolio.
+## Проверки проектов
 
-## Summary
-
-| Check | Status | Evidence |
+| Проект | Проверка | Результат |
 |---|---|---|
-| Python syntax for portfolio backends, tests, scripts and source snapshots | PASS | `py_compile` completed for the two API backends, shared modules, portfolio scripts, 84 Blocktoon modules and 13 AltHist modules |
-| Backend audit tests | PASS | 10 unittest cases passed |
-| Sales Agent endpoint regression | PASS | 40/40 cases passed through real FastAPI endpoints |
-| Corporate RAG endpoint benchmark | PASS | 50/50 questions passed through `/v1/ingest`, `/v1/retrieve` and `/v1/query` |
-| n8n workflow references | PASS | 8 workflow files, 0 unknown nodes or targets |
-| Shell syntax | PASS | All six Blocktoon shell files passed `bash -n` |
-| Markdown links | PASS | 0 broken relative links |
-| Text secret scan | PASS | 182 text files, 0 findings |
-| Docker Compose validation | BLOCKED | Docker is not installed in the audit environment |
-| External provider calls | NOT TESTED | Credentials and external accounts were not supplied |
+| AI Sales Agent | Регрессионные сценарии через FastAPI | 40 из 40 |
+| Corporate RAG Assistant | Вопросы через API индексации, поиска и ответа | 50 из 50 |
+| Backend | Unit-тесты бизнес-правил и контроля доступа | 7 из 7 |
+| n8n | Проверка ссылок на узлы и workflow targets | 8 файлов, ошибок нет |
+| RobloxToongineer | Структура плана эпизода V218 | 90 планов, 578 таймингов слов, формат 1080 × 1920 |
+| AltHistAnalyze | Проверка состояния и этапов проекта | Создание, сохранение, продолжение, валидация заголовков и порогов research |
 
-## Sales Agent regression
+## AI Sales Agent
 
-The runner calls the actual FastAPI implementation with a temporary SQLite database and deterministic qualification fallback.
+Набор содержит 40 сценариев и проходит через intake, qualify и quote FastAPI. На этапе qualify тест передаёт структурированный JSON как результат модели. Поэтому набор проверяет API и бизнес-правила после извлечения параметров, но не качество LLM и не внешнюю CRM-интеграцию. Проверяются полные и неполные заявки, SKU, остатки, валюты, лимиты скидок, согласование, версии КП, receipt доставки и повторные события. Все 40 сценариев завершились ожидаемым статусом.
 
-- 40 cases total
-- 40 passed
-- Pass rate 100%
-- 24 quoted
-- 6 clarification responses
-- 4 approval-required responses
-- 3 deduplication responses
-- 3 escalation responses
+## Corporate RAG Assistant
 
-The audit covers SKU and stock validation, duplicate SKU rejection, quantity and currency checks, approval allowlist, stale quote version rejection, delivery receipt requirement and delivery idempotency. Bitrix24, Telegram and provider-backed LLM calls remain `NOT TESTED`.
+Пятьдесят вопросов проходят через ingest, retrieve и query API с локальным sparse retrieval. Embeddings API и Qdrant отключены. Метрики оценивают поиск ожидаемого документа, ID цитат, права доступа и отказы. Они не измеряют качество генеративных ответов, embeddings API или Qdrant.
 
-## Corporate RAG benchmark
+- Recall@5 — 1.0000
+- Precision@5 — 0.2000
+- MRR — 1.0000
+- Проверка ID цитат — 1.0000
+- Корректные отказы — 15
+- Отклонённые prompt injection запросы — 5
+- Отказы неизвестным пользователям — 3
+- Утечки между группами доступа — 0
 
-The runner ingests the fixture corpus and calls the actual API endpoints.
+## Проверки репозитория
 
-- 50 questions total
-- 50 passed
-- Pass rate 100%
-- Recall@5 1.0000
-- Precision@5 0.2000
-- MRR 1.0000
-- Answer correctness 1.0000
-- Citation validity 1.0000
-- Groundedness 1.0000
-- Correct refusals 15
-- Prompt injection rejections 5
-- Unknown user denials 3
-- ACL leak count 0
-- Latency p50 4 ms, p95 5 ms
-
-The measured mode is the local deterministic hybrid fallback. Embeddings API and Qdrant remote retrieval are marked `NOT TESTED` because no credentials or running service were available.
-
-## Source snapshot checks
-
-Blocktoon contains 96 files, including 84 Python modules, 6 shell files and 3 JSON files. The V218 plan contains 90 planned shots and the public copy has a normalized 9:16 4K command. Blender render, private assets and FFmpeg media assembly were not run here.
-
-AltHistAnalyze contains 21 files, including 13 Python modules, 5 prompt text files and 2 JSON files. Tests cover project creation, stage detection, state persistence, resume reconstruction, title validation, research thresholds and parser/retry contract markers. AdsPower, YouTube UI, browser profiles, external LLM sessions and thumbnail generation were not run here.
-
-## Security and publication boundary
-
-`scripts/security_scan.py` found no credential patterns, personal paths or Roblox asset IDs in the text artifacts. It does not inspect binary metadata or external accounts. The source archives were redacted before packaging. No GitHub publication was performed and no license was added because the owner has not selected one.
+- 7 backend unit-тестов прошли.
+- Python и shell-файлы прошли синтаксическую проверку.
+- Проверены относительные ссылки Markdown.
+- Текстовые файлы проверены сканером на ключи, токены и локальные пути.

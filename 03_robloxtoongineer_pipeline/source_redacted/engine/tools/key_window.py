@@ -37,7 +37,7 @@ def write_status(**kw):
 
 def build():
     import tkinter as tk
-    root = tk.Tk(); root.title("Blocktoon: ElevenLabs key"); root.geometry("560x240"); root.resizable(False, False); root.attributes("-topmost", True)
+    root = tk.Tk(); root.title("RobloxToongineer: ElevenLabs key"); root.geometry("560x240"); root.resizable(False, False); root.attributes("-topmost", True)
     tk.Label(root, text="Paste your ElevenLabs API key", font=("Segoe UI", 13, "bold")).pack(pady=(16, 2))
     tk.Label(root, text="It is saved encrypted on this PC. Do not paste it into the chat.", font=("Segoe UI", 10)).pack()
     entry = tk.Entry(root, show="•", width=56, font=("Segoe UI", 11)); entry.pack(pady=10); entry.focus_force()

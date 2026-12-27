@@ -1,6 +1,6 @@
 #!/bin/bash
 # V218 full draft: every shot of tw / pk / hm except those already rendered in draft/ (SKIP), then build -> V218_draft1.mp4.
-# Run from ~/Downloads/Blocktoon.  Fix later: run.py draft <loc> 50 12 "shots:k,k" then only the build step.
+# Run from ~/Downloads/RobloxToongineer.  Fix later: run.py draft <loc> 50 12 "shots:k,k" then only the build step.
 set -e
 E=my/episodes/V218-wind-up-key; RES=${RES:-50}; SPP=${SPP:-12}; SKIP=${SKIP:-""}
 (cd $E && ../../.venv/bin/python src/mk_anim.py && python3 src/mk_faces.py && ../../.venv/bin/python src/faces_pack.py | grep -i warn || true)

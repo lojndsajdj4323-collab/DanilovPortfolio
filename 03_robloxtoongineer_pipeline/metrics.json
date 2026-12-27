@@ -1,6 +1,6 @@
 {
   "observed_at": "2026-12-25",
-  "source_project": "Blocktoon local production snapshot (redacted)",
+  "source_project": "RobloxToongineer local production snapshot (redacted)",
   "note": "Technical repository metrics from the local snapshot. They are not external business KPIs.",
   "metrics": {
     "engine_version": "0.1.2",

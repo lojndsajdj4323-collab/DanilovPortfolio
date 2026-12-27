@@ -1,6 +1,6 @@
 # studio.py — the one command line the master uses. Always called as: engine/studio <command> ...
 # Spending is guarded here, not in the chat: every command that costs credits or hours opens a local window (confirm_window.py) and does nothing without Yes.
-# A credit ceiling per video is enforced here too, and voice-gen / final refuse to run when the approved text changed or the voice is a stub.
+# A credit ceiling per video is enforced here too, and voice-gen / final refuse to run when the approved text changed.
 # The ElevenLabs key lives encrypted in keystore.py. No command prints it.
 import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 
@@ -399,7 +399,7 @@ def cmd_hook(args):
         info = json.load(sys.stdin)
     except Exception:
         info = {}
-    text = "Blocktoon state, from my/state.json. This is the source of truth, not your memory.\n" + "\n".join(status_lines())
+    text = "RobloxToongineer state, from my/state.json. This is the source of truth, not your memory.\n" + "\n".join(status_lines())
     text += f"\nSession source: {info.get('source', 'startup')}."
     timeline("master_start", source=info.get("source", "startup"), app="claude-app" if in_claude_app() else "terminal")
     text += "\nIf the buyer opened the chat without a command, greet them in one sentence and offer to continue from this point."
@@ -606,11 +606,6 @@ def cmd_voice_gen(args):
         print(f"VOICE NOT FINISHED: {len(still)} pieces are missing. Pieces already done are kept and will not be paid for again.")
     if code or still:
         sys.exit(code or 3)
-    stub = os.path.join(path, "voice", "STUB")
-    if os.path.exists(stub):
-        os.remove(stub)
-
-
 def cmd_voice_redo(args):
     name, path = episode(args[0]); pieces = args[1:]
     if not pieces:
@@ -622,14 +617,6 @@ def cmd_voice_build(args):
     name, path = episode(args[0] if args else None)
     code = subprocess.call([sys.executable, "-X", "utf8", os.path.join(HERE, "voice_story.py"), "build", path] + args[1:], env=child_env())
     sys.exit(code)
-
-
-def cmd_voice_stub(args):
-    """Silent placeholder voice, for pipeline tests only. final refuses to run on it."""
-    name, path = episode(args[0] if args else None); text = _story_text(path)
-    strip = lambda s: " ".join(re.sub(r"\[[^\]]*\]", " ", s).split())
-    subprocess.check_call([sys.executable, "-X", "utf8", os.path.join(HERE, "voice_stub.py"), path, strip(text["narration_tagged.txt"]), strip(text["hook_tagged.txt"])], env=child_env())
-    open(os.path.join(path, "voice", "STUB"), "w").close(); _index_words(path)
 
 
 def cmd_faces(args):
@@ -668,8 +655,6 @@ def cmd_rebuild(args):
 
 def cmd_final(args):
     name, path = episode(args[0] if args else None)
-    if os.path.exists(os.path.join(path, "voice", "STUB")):
-        die("Stopped: this episode uses the silent test voice. Generate the real voice first.")
     free = shutil.disk_usage(path).free / 2 ** 30
     if free < 20:
         die(f"Stopped: only {free:.0f} GB free, the final render can need up to 16 GB. Free up space first.")
@@ -827,19 +812,19 @@ def audition(items, out):
 
 
 def cmd_voice_audition(args):
-    """Plays free demo clips of the voices. Nothing is generated, no credits are spent. No key is sent to the file host."""
+    """Plays free voice previews. Nothing is generated, no credits are spent. No key is sent to the file host."""
     rows = {r["id"]: r for r in json.load(open(os.path.join(settings.VOICE_DIR, "list.json"), encoding="utf8"))}; items = []
     au = os.path.join(settings.VOICE_DIR, "auditions"); os.makedirs(au, exist_ok=True)
     for vid in args:
         r = rows.get(vid)
         if not r or not r.get("preview"):
-            die(f"No demo clip for {vid}. Run voice-list first.")
+            die(f"No preview clip for {vid}. Run voice-list first.")
         p = os.path.join(au, vid + ".mp3")
         if not os.path.exists(p):
             with urllib.request.urlopen(r["preview"], timeout=60) as resp, open(p, "wb") as fh:
                 fh.write(resp.read())
         items.append((r["name"], p, 1.3))
-    out = os.path.join(au, "voices.mp4"); audition(items, out); print("Numbered voice demos, played sped up the way the finished video will sound. " + show_hint(out))
+    out = os.path.join(au, "voices.mp4"); audition(items, out); print("Numbered voice previews, played sped up the way the finished video will sound. " + show_hint(out))
 
 
 def cmd_voice_pick(args):

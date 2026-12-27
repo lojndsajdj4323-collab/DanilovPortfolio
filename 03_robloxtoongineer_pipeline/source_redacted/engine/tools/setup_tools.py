@@ -9,7 +9,7 @@ import settings
 
 STATE = os.path.join(settings.MY_DIR, "setup_state.json")
 TOOLS = settings.TOOLS_DIR
-AGENT = {"User-Agent": "Blocktoon-setup"}
+AGENT = {"User-Agent": "RobloxToongineer-setup"}
 BLENDER = dict(what="the animation program", name="blender-5.2.2-windows-x64", size=404453484, sha256="3849d17a682cba006075aaa3f3597ecb5c9c30ec31035b2e092c53e40679b535",
                urls=["https://download.blender.org/release/Blender5.2/blender-5.2.2-windows-x64.zip"],
                manual="Download Blender 5.2 from https://www.blender.org/download/ , run the installer with its default options, then tell me you are done.")
@@ -144,7 +144,7 @@ def window():
         root = tk.Tk()
     except Exception:
         return False
-    root.title("Blocktoon: getting ready"); root.geometry("520x120"); root.resizable(False, False)
+    root.title("RobloxToongineer: getting ready"); root.geometry("520x120"); root.resizable(False, False)
     txt = tk.Label(root, text="Starting", font=("Segoe UI", 11), wraplength=490); txt.pack(pady=(16, 8))
     bar = ttk.Progressbar(root, length=480, mode="determinate", maximum=1000); bar.pack()
 

@@ -5,11 +5,11 @@
 #   my/.venv/bin/python my/qa/seg.py render <EP> <N> [k,k,...]          -> render the part (or only these shots), build, cut
 # Outputs in <ep>/qa/: segN_stills_XX.jpg (start/mid/end of every shot + geometry flags under each row), geo_segN_<loc>.txt,
 # and <ep>/segments/<EP>_partN.mp4 (+ segN_view.jpg: 4 frames per second with captions, as a viewer sees it).
-# Run from ~/Downloads/Blocktoon. One Blender at a time.
+# Run from ~/Downloads/RobloxToongineer. One Blender at a time.
 import json, os, subprocess, sys, glob
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))    # ~/Downloads/Blocktoon
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))    # ~/Downloads/RobloxToongineer
 MY = os.path.join(ROOT, "my"); ENG = os.path.join(ROOT, "engine"); QA = os.path.join(MY, "qa")
 FPS = 30
 FF = os.path.join(MY, "mac", "bin", "ffmpeg")

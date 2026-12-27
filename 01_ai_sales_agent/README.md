@@ -1,51 +1,51 @@
 # AI Sales Agent
 
-Обезличенный reference-проект автоматизации B2B-продаж для входящих заявок из Telegram и сайта.
+Production-oriented reference implementation for an approval-controlled B2B sales workflow.
 
-**Статус проверки.** Backend и 40 сценариев regression set прогнаны через реальные FastAPI endpoints. Telegram, Bitrix24 и внешний LLM в текущем окружении имеют статус `NOT TESTED` из-за отсутствия credentials.
+Представленная версия проекта подготовлена специально для публичного портфолио. Конфиденциальные данные, учётные данные внешних сервисов и внутренние интеграции удалены. Для демонстрации и тестирования используются синтетические данные.
+
+Система обработки входящих B2B-заявок из Telegram и с сайта. Она извлекает параметры заказа, проверяет товары и остатки, считает стоимость, создаёт версию коммерческого предложения и передаёт её менеджеру на согласование.
 
 ## Что делает система
 
 - принимает webhook с `event_id`, каналом, клиентом и текстом заявки;
-- дедуплицирует повторные события по стабильному ключу;
-- извлекает SKU, количество, intent и недостающие поля через LLM API или безопасный fallback;
-- проверяет каталог, остатки и цену через backend allowlist;
-- считает деньги в целых копейках, без расчётов внутри LLM;
-- создаёт версионируемое КП и блокирует отправку до согласования менеджера;
+- распознаёт повторные события по стабильному ключу;
+- получает структурированные параметры заказа через LLM API;
+- проверяет SKU, остатки, цены и скидки в backend;
+- считает стоимость в целых копейках;
+- создаёт версионируемое КП и ждёт согласования менеджера;
 - синхронизирует контакт, сделку и задачу в Bitrix24 через REST upsert;
-- фиксирует approval, delivery и audit log;
-- отдаёт агрегированные метрики через `/v1/metrics`.
+- фиксирует согласование, доставку и audit log;
+- отдаёт агрегированные показатели через `/v1/metrics`.
 
 ## Запуск
 
 ```bash
 cp .env.example .env
-# добавить LLM_API_KEY при необходимости
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r backend/requirements.txt
 uvicorn backend.app:APP --reload --port 8001
 ```
 
-Импортировать `workflows/*.json` в n8n. В n8n задать environment variable `SALES_BACKEND_URL`, например `http://host.docker.internal:8001`. Telegram и Bitrix credentials подключаются в соответствующих узлах после импорта.
+Импортировать `workflows/*.json` в n8n и задать `SALES_BACKEND_URL`, например `http://host.docker.internal:8001`. Telegram и Bitrix credentials задаются в соответствующих узлах n8n.
 
 ## n8n workflows
 
-- `00_sales_telegram_intake.json` — Telegram Trigger и вход в основной intake webhook.
-- `01_sales_intake.json` — intake, idempotency, OpenAI structured qualification и quote.
-- `02_sales_approval_delivery.json` — согласование версии КП, Bitrix24 contact/deal/task upsert и delivery после approval.
+- `00_sales_telegram_intake.json` — Telegram Trigger и вход в intake webhook.
+- `01_sales_intake.json` — intake, idempotency, квалификация и создание КП.
+- `02_sales_approval_delivery.json` — согласование версии КП, Bitrix24 upsert и отправка после approval.
 - `03_sales_error_handler.json` — error trigger и уведомление.
 
-## Измерение
+## Проверки
 
 ```bash
-cd /path/to/AI_Automation_Portfolio
 python3 01_ai_sales_agent/tests/run_metrics.py
 python3 -m unittest -v tests.test_backend_audit
 ```
 
-Скрипт создаёт `metrics.json` по 40 зафиксированным сценариям из `fixtures/sales_test_cases.json`. Это измерение поведения реализации на контрольном наборе, а не утверждение о результатах внешнего клиента.
+Регрессионный набор содержит 40 сценариев в `fixtures/sales_test_cases.json`. Тест передаёт qualify endpoint структурированный JSON, который обычно возвращает LLM. Так проверяются intake, API и бизнес-правила после извлечения данных. Вызов LLM и внешние сервисы в эти 40 сценариев не входят. Проверяются обработка заказа, уточнения, SKU и остатки, лимиты скидок, согласование, версии КП, receipt доставки и идемпотентность повторной доставки.
 
 ## Инженерные решения
 
-LLM не имеет доступа к SQL, CRM или изменению цен. Она возвращает только параметры намерения. Backend проверяет SKU, stock, currency, discount policy и рассчитывает сумму. Approval привязан к `quote_id + version + approved_by`, а webhook требует секретный заголовок. Старая версия переводится в `superseded`, delivery требует receipt внешнего сообщения и повторная доставка идемпотентна.
+LLM извлекает параметры заявки и не получает доступ к SQL, CRM или изменению цен. Backend строго валидирует structured output, проверяет SKU, stock и discount policy, затем рассчитывает сумму. Approval связан с `quote_id + version + approved_by`. Доставка требует receipt, повторный intake останавливается до повторного запуска qualification, а повторная доставка остаётся идемпотентной.

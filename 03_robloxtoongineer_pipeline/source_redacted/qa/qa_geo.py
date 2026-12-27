@@ -1,4 +1,4 @@
-# Per-frame geometry QA for a Blocktoon location scene (idea from the Kreelux pipeline, rewritten for our rigs).
+# Per-frame geometry QA for a RobloxToongineer location scene (idea from the Kreelux pipeline, rewritten for our rigs).
 # No render. Runs on the <EP>_<loc>.blend that every dry/shots/draft run saves (camera already keyed).
 #   blender -b <ep>/<EP>_<loc>.blend -P my/qa/qa_geo.py -- <ep_dir> <loc> [step=3] [f0-f1]
 # Writes <ep>/qa/geo_<loc>.json (raw per frame) and <ep>/qa/geo_<loc>.txt (problems grouped into frame ranges per shot).

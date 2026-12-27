@@ -1,13 +1,12 @@
 import hashlib
 import json
 import os
-import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from shared.bitrix24 import Bitrix24
 from shared.llm_client import LLMClient
@@ -16,8 +15,6 @@ from shared.runtime import IntegrationError, JsonClient, authorize, connect, utc
 APP = FastAPI(title='AI Sales Agent API', version='2.0.0')
 DB_PATH = os.getenv('SALES_DB_PATH', str(Path(__file__).resolve().parent / 'sales.sqlite3'))
 CATALOG_PATH = os.getenv('CATALOG_PATH', str(Path(__file__).resolve().parents[1] / 'fixtures' / 'catalog.json'))
-ALLOW_DETERMINISTIC_FALLBACK = os.getenv('ALLOW_DETERMINISTIC_FALLBACK', 'false').lower() == 'true'
-ALLOW_EXTERNAL_MOCKS = os.getenv('ALLOW_EXTERNAL_MOCKS', 'false').lower() == 'true'
 
 
 def configured_approvers() -> set[str]:
@@ -58,6 +55,22 @@ class Qualify(BaseModel):
     llm_output: Optional[dict[str, Any]] = None
 
 
+class QualificationItem(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+
+    sku: Optional[str] = None
+    quantity: int
+
+
+class QualificationResult(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+
+    intent: str
+    items: list[QualificationItem]
+    missing_fields: list[str]
+    requested_discount_percent: int = Field(ge=0, le=100)
+
+
 class QuoteRequest(BaseModel):
     lead_id: str
     correlation_id: Optional[str] = None
@@ -92,26 +105,6 @@ def audit(c, correlation_id, entity_type, entity_id, action, data):
               (correlation_id, entity_type, entity_id, action, json.dumps(data, ensure_ascii=False), utcnow()))
 
 
-def parse_message(message: str) -> dict[str, Any]:
-    upper = message.upper()
-    items = []
-    for sku in re.findall(r'\b[A-Z]+-\d{3,}|\b[A-Z]+-[A-Z]+\b', upper):
-        if sku not in [x['sku'] for x in items]:
-            match = re.search(r'(\d+)\s*(?:ШТ|PCS|X)?\s*' + re.escape(sku), upper)
-            items.append({'sku': sku, 'quantity': int(match.group(1)) if match else 1})
-    if not items:
-        match = re.search(r'(\d+)\s*(?:ДВЕР|ДВЕРЕЙ|ШТ)', upper)
-        if match:
-            items.append({'sku': None, 'quantity': int(match.group(1))})
-    missing = []
-    if not items:
-        missing.append('sku_and_quantity')
-    if not re.search(r'МОСКВ|СПБ|САНКТ|АДРЕС|ДОСТАВ', upper):
-        missing.append('delivery_location')
-    discount_match = re.search(r'(\d+)\s*(?:%|ПРОЦЕНТ)', upper)
-    return {'intent': 'purchase' if any(x in upper for x in ['НУЖН', 'ЗАКАЗ', 'КУПЛ', 'ДВЕР']) else 'question', 'items': items, 'missing_fields': missing, 'requested_discount_percent': int(discount_match.group(1)) if discount_match else 0}
-
-
 def llm_schema():
     return {'type': 'object', 'additionalProperties': False, 'properties': {
         'intent': {'type': 'string', 'enum': ['purchase', 'question', 'support', 'other']},
@@ -122,12 +115,7 @@ def llm_schema():
 
 
 def qualify_with_llm(message: str) -> dict[str, Any]:
-    try:
-        return LLMClient(JsonClient()).complete_json(system='Extract a sales request. Never invent a SKU. Return only the requested JSON schema.', user=message, schema=llm_schema(), schema_name='sales_qualification', purpose='lead_qualification')
-    except IntegrationError:
-        if not ALLOW_DETERMINISTIC_FALLBACK:
-            raise
-        return parse_message(message)
+    return LLMClient(JsonClient()).complete_json(system='Extract a sales request. Never invent a SKU. Return only the requested JSON schema.', user=message, schema=llm_schema(), schema_name='sales_qualification', purpose='lead_qualification')
 
 
 @APP.get('/health')
@@ -156,11 +144,20 @@ def qualify(req: Qualify):
         lead = c.execute('SELECT * FROM leads WHERE lead_id=?', (req.lead_id,)).fetchone()
         if not lead:
             raise HTTPException(404, 'lead_not_found')
-        parsed = req.llm_output or qualify_with_llm(lead['message'])
-        parsed['items'] = [{'sku': x.get('sku'), 'quantity': int(x.get('quantity', 1))} for x in parsed.get('items', []) if isinstance(x, dict) and x.get('sku')]
-        missing = list(parsed.get('missing_fields') or [])
+        try:
+            raw = req.llm_output if req.llm_output is not None else qualify_with_llm(lead['message'])
+            parsed_model = QualificationResult.model_validate(raw)
+        except IntegrationError as error:
+            raise HTTPException(503, {'error': 'llm_unavailable', 'code': error.code}) from error
+        except ValueError as error:
+            raise HTTPException(422, {'error': 'invalid_qualification', 'detail': str(error)}) from error
+        parsed = parsed_model.model_dump()
+        parsed['items'] = [item for item in parsed['items'] if item.get('sku')]
+        missing = list(parsed['missing_fields'])
         if not parsed['items'] and 'sku_and_quantity' not in missing:
             missing.append('sku_and_quantity')
+        if parsed['intent'] != 'purchase' and 'purchase_intent' not in missing:
+            missing.append('purchase_intent')
         status = 'qualified' if not missing else 'needs_clarification'
         parsed = {**parsed, 'missing_fields': missing}
         c.execute('UPDATE leads SET status=?, qualification_json=?, updated_at=? WHERE lead_id=?', (status, json.dumps(parsed, ensure_ascii=False), utcnow(), req.lead_id))
@@ -177,6 +174,8 @@ def quote(req: QuoteRequest):
         q = json.loads(lead['qualification_json'] or '{}')
         if lead['status'] != 'qualified' or q.get('missing_fields'):
             return {'status': 'needs_clarification', 'missing_fields': q.get('missing_fields') or ['qualification_required']}
+        if q.get('intent') != 'purchase':
+            return {'status': 'escalate', 'reason': 'non_purchase_intent', 'intent': q.get('intent')}
         requested_discount = req.discount_percent if req.discount_percent is not None else Decimal(str(q.get('requested_discount_percent', 0)))
         if requested_discount < 0 or requested_discount > 15:
             return {'status': 'approval_required', 'reason': 'discount_outside_policy', 'requested_discount_percent': float(requested_discount), 'max_discount_percent': 15}
@@ -209,9 +208,10 @@ def quote(req: QuoteRequest):
         quote_id = 'quote_' + hashlib.sha256((req.lead_id + utcnow()).encode()).hexdigest()[:20]
         version = 1 + int(c.execute('SELECT COALESCE(MAX(version),0) FROM quotes WHERE lead_id=?', (req.lead_id,)).fetchone()[0])
         c.execute("UPDATE quotes SET status='superseded' WHERE lead_id=? AND status IN ('pending_approval','approved')", (req.lead_id,))
-        c.execute('INSERT INTO quotes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', (quote_id, req.lead_id, version, 'pending_approval', 'RUB', subtotal, discount, total, json.dumps(items, ensure_ascii=False), utcnow(), None, None, None))
+        currency = next(iter(currencies))
+        c.execute('INSERT INTO quotes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', (quote_id, req.lead_id, version, 'pending_approval', currency, subtotal, discount, total, json.dumps(items, ensure_ascii=False), utcnow(), None, None, None))
         audit(c, req.correlation_id, 'quote', quote_id, 'created', {'version': version, 'total_cents': total})
-        return {'status': 'pending_approval', 'quote_id': quote_id, 'version': version, 'currency': 'RUB', 'subtotal_cents': subtotal, 'discount_cents': discount, 'total_cents': total, 'items': items}
+        return {'status': 'pending_approval', 'quote_id': quote_id, 'version': version, 'currency': currency, 'subtotal_cents': subtotal, 'discount_cents': discount, 'total_cents': total, 'items': items}
 
 
 @APP.get('/v1/quotes/{quote_id}', dependencies=[Depends(authorize)])
@@ -233,16 +233,13 @@ def crm_sync(req: CrmSync):
         customer = json.loads(lead['customer_json'])
         context = {'lead_id': req.lead_id, 'quote_id': req.quote_id, 'customer': customer, 'customer_key': customer.get('external_id') or customer.get('email') or req.lead_id, 'total_cents': quote['total_cents'], 'summary': lead['message']}
         if not os.getenv('BITRIX24_WEBHOOK_URL'):
-            if not ALLOW_EXTERNAL_MOCKS:
-                raise HTTPException(503, 'BITRIX24_WEBHOOK_URL_not_configured')
-            result, provider = {'contact_id': 'mock-contact', 'deal_id': 'mock-deal', 'task_id': 'mock-task'}, 'bitrix24-mock-for-test'
-        else:
-            try:
-                result, provider = Bitrix24(JsonClient()).sync(context), 'bitrix24'
-            except IntegrationError as error:
-                c.execute('INSERT OR REPLACE INTO crm_sync VALUES (?,?,?,?,?,?,?,?)', (req.lead_id, 'bitrix24', None, None, None, 'failed', str(error), utcnow()))
-                audit(c, req.correlation_id, 'lead', req.lead_id, 'crm_sync_failed', {'code': error.code, 'uncertain': error.uncertain})
-                raise HTTPException(502, {'error': 'bitrix24_sync_failed', 'uncertain': error.uncertain})
+            raise HTTPException(503, 'BITRIX24_WEBHOOK_URL_not_configured')
+        try:
+            result, provider = Bitrix24(JsonClient()).sync(context), 'bitrix24'
+        except IntegrationError as error:
+            c.execute('INSERT OR REPLACE INTO crm_sync VALUES (?,?,?,?,?,?,?,?)', (req.lead_id, 'bitrix24', None, None, None, 'failed', str(error), utcnow()))
+            audit(c, req.correlation_id, 'lead', req.lead_id, 'crm_sync_failed', {'code': error.code, 'uncertain': error.uncertain})
+            raise HTTPException(502, {'error': 'bitrix24_sync_failed', 'uncertain': error.uncertain})
         c.execute('INSERT OR REPLACE INTO crm_sync VALUES (?,?,?,?,?,?,?,?)', (req.lead_id, provider, result['contact_id'], result['deal_id'], result.get('task_id'), 'synced', None, utcnow()))
         audit(c, req.correlation_id, 'lead', req.lead_id, 'crm_sync', {'provider': provider, **result})
         return {'ok': True, 'provider': provider, 'lead_id': req.lead_id, **result}
@@ -264,6 +261,10 @@ def approve(req: Approval):
         latest = c.execute('SELECT MAX(version) FROM quotes WHERE lead_id=?', (q['lead_id'],)).fetchone()[0]
         if req.version != latest:
             return {'ok': False, 'quote_id': req.quote_id, 'version': req.version, 'status': 'superseded', 'reason': 'stale_quote_version'}
+        if q['status'] == 'delivered':
+            return {'ok': True, 'duplicate': True, 'quote_id': req.quote_id, 'version': req.version, 'status': 'already_delivered'}
+        if q['status'] not in {'pending_approval', 'approved'}:
+            return {'ok': False, 'quote_id': req.quote_id, 'version': req.version, 'status': q['status'], 'reason': 'quote_not_approvable'}
         status = {'approve': 'approved', 'reject': 'rejected', 'request_changes': 'changes_requested'}[req.action]
         c.execute('UPDATE quotes SET status=?, approved_by=?, approved_at=? WHERE quote_id=? AND version=?', (status, req.approved_by, utcnow(), req.quote_id, req.version))
         audit(c, req.correlation_id, 'quote', req.quote_id, 'approval', {'version': req.version, 'status': status, 'approved_by': req.approved_by})

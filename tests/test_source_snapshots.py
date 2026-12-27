@@ -10,19 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SourceSnapshotTests(unittest.TestCase):
-    def test_blocktoon_and_althist_python_sources_parse(self):
+    def test_robloxtoongineer_and_althist_python_sources_parse(self):
         checked = 0
-        for relative in ("03_blocktoon_pipeline/source_redacted", "04_alt_hist_analyze/source_redacted"):
+        for relative in ("03_robloxtoongineer_pipeline/source_redacted", "04_alt_hist_analyze/source_redacted"):
             for path in (ROOT / relative).rglob("*.py"):
                 ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
                 checked += 1
-        self.assertEqual(checked, 97)
+        self.assertEqual(checked, 96)
 
-    def test_blocktoon_plan_and_contract_files_are_valid(self):
-        plan = json.loads((ROOT / "03_blocktoon_pipeline/source_redacted/episode_v218/plan.json").read_text(encoding="utf-8"))
+    def test_robloxtoongineer_plan_and_contract_files_are_valid(self):
+        plan = json.loads((ROOT / "03_robloxtoongineer_pipeline/source_redacted/episode_v218/plan.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(plan), 80)
         self.assertTrue(all({"k", "what", "cam", "t"}.issubset(shot) for shot in plan))
-        aspect = (ROOT / "03_blocktoon_pipeline/source_redacted/episode_v218/ASPECT").read_text(encoding="utf-8").strip()
+        aspect = (ROOT / "03_robloxtoongineer_pipeline/source_redacted/episode_v218/ASPECT").read_text(encoding="utf-8").strip()
         self.assertIn("9x16", aspect)
 
     def test_althist_project_state_can_resume(self):

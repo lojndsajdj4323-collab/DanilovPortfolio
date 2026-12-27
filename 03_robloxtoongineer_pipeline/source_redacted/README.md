@@ -1,4 +1,4 @@
-# Blocktoon source snapshot
+# RobloxToongineer project source
 
 Это обезличенный пакет реального исходного кода из production snapshot эпизода `V218-wind-up-key`. Здесь сохранены исходные Python и shell-модули engine, episode assembly и QA. Это reviewable source pack, а не набор псевдокода.
 
@@ -23,7 +23,7 @@
 
 Из пакета исключены `.env`, keystore-файл с секретом, токены, локальные пользовательские пути, Blender-файлы, MP4, voice files, image libraries и приватные ассеты. В коде сохранены вызовы внешних секретов и переменных окружения как архитектурная граница, но их значения отсутствуют. Путь установленного Blender заменён на `/path/to/Blender`. Roblox asset IDs в source pack не включены.
 
-Пакет предназначен для code review работодателем. Для запуска нужны закрытые asset libraries, Blender environment и внешние credentials из исходного production окружения.
+Для запуска нужны Blender environment, локальные asset libraries и настройки из production окружения.
 
 ## Пример интерфейса запуска
 
@@ -37,4 +37,4 @@ bash engine/tools/ep.sh draft V218-wind-up-key 4
 bash engine/tools/ep.sh shots V218-wind-up-key rf 73,74 draft 35 8
 ```
 
-Команды показывают production interface. Source pack намеренно не включает тяжёлые бинарные и медиа-зависимости. Портфолио-версия `engine/tools/ep.sh` исправляет устаревший scale 2160x2880 на 2160x3840, чтобы финальный output соответствовал 9:16 и `src/make_4k.py`.
+Команды показывают production interface. Source pack намеренно не включает тяжёлые бинарные и медиа-зависимости. В `engine/tools/ep.sh` исправлен устаревший scale 2160x2880 на 2160x3840, чтобы финальный output соответствовал 9:16 и `src/make_4k.py`.

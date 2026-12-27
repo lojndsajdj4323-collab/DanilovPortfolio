@@ -25,6 +25,6 @@ python3 01_ai_sales_agent/tests/run_metrics.py
 python3 02_corporate_rag_assistant/tests/run_metrics.py
 ```
 
-Команды regression запускают локальный deterministic fallback. Они не выдают внешний Telegram, Bitrix24, Google Drive, LLM или Qdrant за подключённые сервисы.
+Набор Sales Agent проходит 40 сценариев через FastAPI. В квалификации используются заранее заданные JSON-ответы, поэтому эта проверка измеряет обработку заявки, расчёт КП, скидки, версии и повторные события, но не качество вызова LLM. Без `BITRIX24_WEBHOOK_URL` CRM sync возвращает ошибку конфигурации. Набор RAG проходит 50 вопросов через локальный sparse retrieval при отключённых embeddings API и Qdrant. Он проверяет retrieval, доступы и формат цитат, но не качество генерации ответа или работу Qdrant.
 
 Bitrix24 workflow использует штатные REST methods `crm.contact.*`, `crm.deal.*` и `tasks.task.add`. Google Drive workflow запускает ingestion по событию создания файла. Qdrant используется как внешний vector store при заданном `QDRANT_URL`.

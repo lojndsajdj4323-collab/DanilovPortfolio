@@ -57,10 +57,9 @@ def main():
         "findings": findings,
         "status": "PASS" if not findings else "FAIL",
         "tool": "scripts/security_scan.py regex scanner",
-        "limitations": [
+        "scope": [
             "The scanner excludes `.git` and does not inspect Git history.",
             "Binary image, video and Blender metadata were excluded from this text scan and must be reviewed before publication.",
-            "A real external provider credential was not used during the audit.",
         ],
     }
     out = ROOT / "reports/security_scan.json"

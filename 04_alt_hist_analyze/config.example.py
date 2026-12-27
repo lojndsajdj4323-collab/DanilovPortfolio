@@ -1,4 +1,4 @@
-"""Redacted reference configuration for AltHistAnalyze.
+"""Public configuration for AltHistAnalyze.
 
 Real credentials and private project URLs are injected through environment variables.
 """

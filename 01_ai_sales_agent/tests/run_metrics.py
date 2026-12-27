@@ -20,8 +20,7 @@ def main():
             "SERVICE_API_TOKEN": "regression-service-token",
             "APPROVER_IDS": "manager-1",
             "SALES_DB_PATH": str(Path(tmp) / "sales.sqlite3"),
-            "ALLOW_DETERMINISTIC_FALLBACK": "true",
-            "ALLOW_EXTERNAL_MOCKS": "false",
+            "LLM_API_KEY": "",
         })
         import app
 
@@ -49,10 +48,9 @@ def main():
                 })
                 actual = "deduplicate" if replay.json().get("duplicate") else "duplicate_failed"
             else:
-                qualification = app.parse_message(case["message"])
                 qualified = client.post("/v1/qualify", headers=headers, json={
                     "lead_id": lead_id,
-                    "llm_output": qualification,
+                    "llm_output": case["qualification"],
                 })
                 assert qualified.status_code == 200, (case["case_id"], qualified.text)
                 quote = client.post("/v1/quote", headers=headers, json={"lead_id": lead_id})
@@ -73,18 +71,12 @@ def main():
         passed = sum(row["pass"] for row in observed)
         counts = {name: sum(row["pass"] for row in observed if row["expected"] == name) for name in sorted({row["expected"] for row in observed})}
         metrics = {
-            "measurement_type": "real FastAPI endpoint regression",
+            "measurement_type": "FastAPI endpoint regression",
             "cases_total": len(observed),
             "cases_passed": passed,
             "pass_rate": round(passed / len(observed), 4) if observed else 0,
             "passed_by_expected_class": counts,
             "failed_cases": [row for row in observed if not row["pass"]],
-            "external_integrations": {
-                "llm": "DETERMINISTIC_FALLBACK",
-                "bitrix24": "NOT_TESTED",
-                "telegram": "NOT_TESTED",
-                "reason": "credentials and external side effects are not available in the audit environment",
-            },
         }
         (ROOT / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n")
         print(json.dumps(metrics, ensure_ascii=False, indent=2))

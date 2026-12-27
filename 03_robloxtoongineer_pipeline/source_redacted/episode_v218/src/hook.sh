@@ -1,5 +1,5 @@
 #!/bin/bash
-# V218 hook draft: shots 0-10 (tw 0-4,7-10 + hm 5,6), build with our mix, cut at shot 11. Run from ~/Downloads/Blocktoon.
+# V218 hook draft: shots 0-10 (tw 0-4,7-10 + hm 5,6), build with our mix, cut at shot 11. Run from ~/Downloads/RobloxToongineer.
 set -e
 E=my/episodes/V218-wind-up-key; RES=${RES:-50}; SPP=${SPP:-12}
 (cd $E && ../../.venv/bin/python src/mk_anim.py && python3 src/mk_faces.py && ../../.venv/bin/python src/faces_pack.py | grep -i warn || true)

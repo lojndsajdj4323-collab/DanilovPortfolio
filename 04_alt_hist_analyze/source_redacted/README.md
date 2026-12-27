@@ -1,6 +1,6 @@
-# AltHistAnalyze source snapshot
+# AltHistAnalyze project source
 
-Это обезличенный пакет реального active-кода из проекта AltHistAnalyze. В исходный пакет включены рабочие модули анализа, browser automation, resume-state, research, script pipeline, thumbnail generation и quality gates. Код сохранён целиком в пределах выбранных active-модулей, а credentials и личные настройки заменены внешней конфигурацией.
+Это обезличенная версия исходного кода AltHistAnalyze. В исходный пакет включены рабочие модули анализа, browser automation, resume-state, research, script pipeline, thumbnail generation и quality gates. Код сохранён целиком в пределах выбранных active-модулей, а credentials и личные настройки заменены внешней конфигурацией.
 
 ## Состав
 
@@ -30,7 +30,7 @@
 
 Удалены API keys AdsPower, OpenAI, Anthropic и image provider, приватный Claude project URL, реальные YouTube channel URLs, AdsPower profile id и имена delivery-папок. Значения читаются из environment variables или заменены на placeholders. Backup-файлы, `.bat`-скрипты, screenshots, профили браузера и пользовательские результаты в пакет не включены.
 
-Пакет предназначен для code review. Для запуска нужны зависимости из `requirements.txt`, открытый AdsPower profile, внешние credentials и рабочие prompt/browser settings.
+Для запуска используются зависимости из `requirements.txt`, активный AdsPower profile и настройки из локального окружения.
 
 ## Пример конфигурации
 

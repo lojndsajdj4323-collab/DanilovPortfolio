@@ -1,12 +1,10 @@
-# Blocktoon — production pipeline for AI-assisted Roblox Shorts
+# RobloxToongineer — production pipeline for AI-assisted Roblox Shorts
 
 ## Роль проекта
 
-**Статус проверки.** Это source snapshot реального локального production pipeline. В текущем окружении проверены структура, исходники, JSON-конфигурация и согласованность 9:16 output. Blender render, private assets и FFmpeg media run имеют статус `NOT TESTED`.
+RobloxToongineer — локальный производственный контур для создания вертикальных анимационных Shorts. Проект принимает утверждённый текст и голос, собирает сцену из переиспользуемых R6-персонажей и локаций, ставит камеру и анимацию по таймингам речи, добавляет субтитры и звук, затем прогоняет серию автоматических проверок перед выдачей ролика.
 
-Blocktoon — локальный производственный контур для создания вертикальных анимационных Shorts. Проект принимает утверждённый текст и голос, собирает сцену из переиспользуемых R6-персонажей и локаций, ставит камеру и анимацию по таймингам речи, добавляет субтитры и звук, затем прогоняет серию автоматических проверок перед выдачей ролика.
-
-Это оформленный обезличенный кейс по рабочему проекту. В портфолио показана архитектура и выборочные фрагменты кода. Ключи, локальные пути, пользовательские ассеты и служебные идентификаторы намеренно не включены.
+В репозитории опубликован исходный код проекта. Ключи, локальные пути, пользовательские ассеты и служебные идентификаторы в него не включены.
 
 ## Бизнес-задача
 
@@ -73,7 +71,7 @@ faces_w.json  +  cast_v218.py  +  animate.py
 
 ## Доказательства рабочего контура
 
-В исходном проекте есть три последовательных эпизода `V218-wind-up-key`, `V219-million-words` и `V220-hiccup`. Для V218 сохранены режиссёрская документация, shot plan, voice timings, face tracks, generated scene code и draft video. Для V219 и V220 есть Blender artifacts, draft/part videos, staging logs и логи рендера.
+В проекте есть три последовательных эпизода `V218-wind-up-key`, `V219-million-words` и `V220-hiccup`. Для V218 сохранены режиссёрская документация, shot plan, voice timings, face tracks, generated scene code и draft video. Для V219 и V220 есть Blender artifacts, draft/part videos, staging logs и логи рендера.
 
 ### Что показывает работодатель
 
@@ -179,13 +177,13 @@ engine/tools/ep.sh shots V218-wind-up-key rf 73,74 draft 35 8
 
 Подробные значения находятся в [metrics.json](metrics.json). Конфигурация запуска описана в [config.example.env](config.example.env).
 
-## Ограничения и решения
+## Инженерные решения
 
 - Финальный Blender render зависит от локальной версии Blender, GPU и ассетов. Поэтому в кейсе отдельно показаны artifact logs и быстрые этапы проверки.
 - В репозитории есть legacy-участки и episode-specific patches. В кейсе они представлены как часть production hardening, а общая архитектура отделена от конкретной истории V218.
 - В snapshot V218 человекочитаемый `STORYBOARD.md` и сгенерированные `SHOTLIST.md`/`plan.json` содержат следы разных итераций режиссуры. Для воспроизводимой сборки источником истины служат `plan.json`, `shots.json` и `animate.py`, а storyboard используется как режиссёрская спецификация.
 - В отдельных episode files сохранились исторические комментарии с номерами V216/V217. Это технический долг snapshot, а не отдельные версии общего engine.
-- Секреты ElevenLabs и локальные пользовательские пути не входят в reference extracts.
+- Ключ ElevenLabs и локальные пользовательские пути загружаются из окружения.
 
 ## Карта исходников
 
@@ -195,4 +193,4 @@ engine/tools/ep.sh shots V218-wind-up-key rf 73,74 draft 35 8
 - [my/qa/seg.py](source_redacted/qa/seg.py)
 - [V218 animate.py](source_redacted/episode_v218/animate.py)
 - [V218 build.py](source_redacted/episode_v218/build.py)
-- [source snapshot index](source_redacted/README.md)
+- [Project source](source_redacted/README.md)

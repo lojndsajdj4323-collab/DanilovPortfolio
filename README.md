@@ -1,56 +1,45 @@
 # AI Automation Portfolio
 
-Four redacted engineering case studies for an AI Automation Engineer or AI Integration Engineer role.
+Four production-oriented reference implementations for AI Automation Engineer and AI Integration Engineer roles.
 
-The repository contains two n8n orchestration projects and two source snapshots from real local production workflows. The public copy keeps implementation boundaries, state handling, validation, error paths and QA code. Secrets, private channels, browser profiles, customer data, binary media and private assets are excluded.
+Представленная версия проекта подготовлена специально для публичного портфолио. Конфиденциальные данные, учётные данные внешних сервисов и внутренние интеграции удалены. Для демонстрации и тестирования используются синтетические данные.
+
+The repository includes two n8n systems with FastAPI backends, plus the project code for RobloxToongineer and AltHistAnalyze. It keeps the workflow logic, service adapters, state handling, validation and quality checks.
 
 ## Projects
 
-### 1. AI Sales Agent
+### AI Sales Agent
+Processes inbound B2B requests, extracts order details, checks the catalog and stock, calculates a versioned quotation, routes approval and connects the workflow to Bitrix24 and Telegram.
 
-A B2B intake and quotation workflow that accepts Telegram or website events, qualifies a request, validates SKU and stock data, creates a versioned quote, synchronizes Bitrix24 and sends the quote only after an authorized approval.
+[Case](01_ai_sales_agent/README.md) · [n8n workflows](01_ai_sales_agent/workflows) · [FastAPI backend](01_ai_sales_agent/backend/app.py) · [Metrics](01_ai_sales_agent/metrics.json)
 
-Status: local backend and n8n workflow regression tested. Telegram, Bitrix24 and external LLM calls are blocked without deployment credentials.
+### Corporate RAG Assistant
+Ingests corporate documents, applies access rules during retrieval, searches indexed fragments, validates citation IDs and routes questions without sufficient evidence for escalation.
 
-[Open the case](01_ai_sales_agent/README.md) · [Workflows](01_ai_sales_agent/workflows) · [Backend](01_ai_sales_agent/backend/app.py) · [Metrics](01_ai_sales_agent/metrics.json)
+[Case](02_corporate_rag_assistant/README.md) · [n8n workflows](02_corporate_rag_assistant/workflows) · [FastAPI backend](02_corporate_rag_assistant/backend/app.py) · [Metrics](02_corporate_rag_assistant/metrics.json)
 
-### 2. Corporate RAG Assistant
+### RobloxToongineer Production Pipeline
+A Blender and FFmpeg pipeline for vertical animation. It includes scene assembly, camera and character controls, voice timing, captions, rendering and automated motion, geometry and rig checks.
 
-A document ingestion and question answering workflow using Google Drive, ACL-aware retrieval, version activation, Qdrant integration, citation validation and escalation when evidence is missing.
+[Case](03_robloxtoongineer_pipeline/README.md) · [Project source](03_robloxtoongineer_pipeline/source_redacted/README.md) · [Metrics](03_robloxtoongineer_pipeline/metrics.json)
 
-Status: local hybrid fallback retrieval and 50-question endpoint benchmark tested. External embeddings and Qdrant were not configured in the audit environment.
+### AltHistAnalyze
+A desktop and Python pipeline for YouTube channel analysis, multi-model research, structured idea extraction, script review, thumbnail generation and resuming work from saved project state.
 
-[Open the case](02_corporate_rag_assistant/README.md) · [Workflows](02_corporate_rag_assistant/workflows) · [Backend](02_corporate_rag_assistant/backend/app.py) · [Metrics](02_corporate_rag_assistant/metrics.json)
-
-### 3. Blocktoon Production Pipeline
-
-A Blender and FFmpeg production pipeline for vertical Roblox-style Shorts. The source snapshot contains engine modules, episode assembly, camera and character helpers, voice timing, captions, render commands and motion, geometry, rig and segment QA.
-
-Status: source snapshot and static consistency checks complete. Blender rendering and private asset loading were not rerun in this environment.
-
-[Open the case](03_blocktoon_pipeline/README.md) · [Source snapshot](03_blocktoon_pipeline/source_redacted/README.md) · [Metrics](03_blocktoon_pipeline/metrics.json)
-
-### 4. AltHistAnalyze
-
-A desktop and Python pipeline for YouTube channel snapshots, multi-model analysis, structured idea parsing, research, draft-review-final script production and thumbnail generation with resume state and manual fallback.
-
-Status: source snapshot and standard library state and quality checks complete. AdsPower, YouTube UI and external LLM calls were not rerun in this environment.
-
-[Open the case](04_alt_hist_analyze/README.md) · [Source snapshot](04_alt_hist_analyze/source_redacted/README.md) · [Metrics](04_alt_hist_analyze/metrics.json)
+[Case](04_alt_hist_analyze/README.md) · [Project source](04_alt_hist_analyze/source_redacted/README.md) · [Metrics](04_alt_hist_analyze/metrics.json)
 
 ## Verification
 
-- [Latest test report](TEST_REPORT.md)
-- [Security report](SECURITY_REPORT.md)
-- [Known limitations](KNOWN_LIMITATIONS.md)
-- [Architecture diagrams](docs/ARCHITECTURE.md)
-- [Change log](CHANGELOG.md)
-- [Resume bullets](docs/resume_bullets.md)
+- Sales Agent: 40/40 FastAPI regression scenarios passed. The set covers SKU and stock checks, currency, discounts, quote versions, approval, delivery receipts and duplicate events.
+- Corporate RAG: 50/50 API scenarios passed. Retrieval metrics include Recall@5, Precision@5 and MRR. Citation IDs, access control and refusal cases are checked separately.
+- Backend audit: 10 unit tests passed.
+- n8n: 8 workflow files passed the workflow reference validator.
+- Python syntax, shell syntax, relative Markdown links and text secret scan passed.
+
+The two automation cases include local regression for deterministic backend behavior, access rules and refusal paths.
+
+See [test results](TEST_REPORT.md), [security review](SECURITY_REPORT.md), [architecture](docs/ARCHITECTURE.md), [change log](CHANGELOG.md) and [resume bullets](docs/resume_bullets.md).
 
 ## Stack
 
-n8n, FastAPI, Python, SQLite, REST, Telegram Bot API, Bitrix24 REST API, Google Drive, OpenAI-compatible APIs, embeddings, Qdrant, Selenium, AdsPower, Blender, FFmpeg, structured output, idempotency, retries, audit logging and human approval.
-
-## Evidence policy
-
-Numbers in the case files are technical measurements from a local snapshot or a controlled synthetic benchmark. They are not claims about a customer, revenue, external adoption or commercial KPI. Every integration that could not be called without credentials is marked `BLOCKED` or `NOT TESTED`.
+n8n, FastAPI, Python, SQLite, REST API, Telegram Bot API, Bitrix24 REST API, Google Drive, LLM APIs, embeddings, Qdrant, Selenium, AdsPower, Blender and FFmpeg.

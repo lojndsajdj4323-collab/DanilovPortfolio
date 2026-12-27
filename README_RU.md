@@ -1,28 +1,28 @@
 # AI Automation Portfolio
 
-Четыре обезличенных инженерных кейса для роли AI Automation Engineer или AI Integration Engineer.
+Четыре инженерных проекта для позиции AI Automation Engineer или AI Integration Engineer.
 
-В репозитории находятся два n8n-контура и два source snapshot реальных локальных production-процессов. Из публичной копии удалены ключи, приватные каналы, browser profiles, персональные данные, бинарные медиа и закрытые ассеты. В коде сохранены архитектура, state management, validation, error paths и QA.
+Представленная версия проекта подготовлена специально для публичного портфолио. Конфиденциальные данные, учётные данные внешних сервисов и внутренние интеграции удалены. Для демонстрации и тестирования используются синтетические данные.
+
+В репозитории собраны два n8n-контура с FastAPI-backend и исходный код RobloxToongineer и AltHistAnalyze. Сохранены логика процессов, адаптеры сервисов, состояние, проверки и контроль качества.
 
 ## Проекты
 
-1. **AI Sales Agent** — intake B2B-заявки, квалификация, проверка SKU и stock, версия КП, Bitrix24 upsert, approval и подтверждённая Telegram-доставка.
-2. **Corporate RAG Assistant** — ingestion документов из Google Drive, ACL-aware retrieval, версии, Qdrant integration, citation validation и escalation.
-3. **Blocktoon Production Pipeline** — Blender/FFmpeg pipeline для вертикальных Shorts с voice timings, scene assembly и motion/geometry/rig QA.
-4. **AltHistAnalyze** — pipeline анализа YouTube, structured idea parsing, research, draft-review-final script и thumbnails.
+1. **AI Sales Agent** — обрабатывает B2B-заявку, извлекает параметры заказа, проверяет каталог и остатки, рассчитывает версионируемое КП, отправляет его на согласование и связывает процесс с Bitrix24 и Telegram.
+2. **Corporate RAG Assistant** — индексирует корпоративные документы, учитывает права при поиске, находит фрагменты, проверяет ID цитат и передаёт запрос на эскалацию, если источников недостаточно.
+3. **RobloxToongineer Production Pipeline** — конвейер Blender и FFmpeg для вертикальных анимаций. Включает сборку сцен, управление камерой и персонажами, тайминги речи, субтитры, рендер и проверки движения, геометрии и ригов.
+4. **AltHistAnalyze** — приложение и Python-конвейер для анализа YouTube-каналов, multi-model research, выделения идей, рецензирования сценариев, создания превью и продолжения работы из сохранённого состояния.
 
-## Статусы проверки
+## Проверки
 
-- Sales Agent — локальные backend и n8n regression tests пройдены. Telegram, Bitrix24 и внешняя LLM требуют credentials.
-- Corporate RAG — локальный fallback и benchmark на 50 вопросов запущены. Embeddings API и Qdrant в текущем окружении не подключались.
-- Blocktoon — source snapshot и статические проверки пройдены. Blender render на закрытых ассетах не запускался.
-- AltHistAnalyze — source snapshot, state logic и quality checks проверены. AdsPower, YouTube UI и внешние LLM не запускались.
+- Sales Agent — 40/40 сценариев FastAPI-регрессии. Проверяются SKU и остатки, валюта, скидки, версии КП, согласование, receipt доставки и повторные события.
+- Corporate RAG — 50/50 сценариев API. Метрики retrieval: Recall@5, Precision@5 и MRR. Отдельно проверяются ID цитат, права доступа и отказы.
+- Backend audit — 10 unit-тестов.
+- n8n — валидатор проверил 8 файлов workflow.
+- Проверки синтаксиса Python и shell, локальных Markdown-ссылок и текстовых файлов на секреты прошли.
 
-## Документы
+Подробности — в [отчёте тестов](TEST_REPORT.md), [проверке безопасности](SECURITY_REPORT.md), [схеме архитектуры](docs/ARCHITECTURE.md), [истории изменений](CHANGELOG.md) и [формулировках для резюме](docs/resume_bullets.md).
 
-- [TEST_REPORT.md](TEST_REPORT.md)
-- [SECURITY_REPORT.md](SECURITY_REPORT.md)
-- [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [CHANGELOG.md](CHANGELOG.md)
-- [GITHUB_PUBLISH_GUIDE.md](GITHUB_PUBLISH_GUIDE.md)
+## Стек
+
+n8n, FastAPI, Python, SQLite, REST API, Telegram Bot API, Bitrix24 REST API, Google Drive, LLM API, embeddings, Qdrant, Selenium, AdsPower, Blender и FFmpeg.

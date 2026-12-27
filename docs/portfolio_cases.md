@@ -1,6 +1,8 @@
 # Портфолио-кейсы
 
-Оба кейса оформлены как обезличенный export рабочего n8n-контура. Идентификаторы credentials, URL портала и персональные значения заменены на redacted-переменные. Структура workflow и интеграционные вызовы сохранены, чтобы работодатель видел реальную архитектуру процесса.
+Представленная версия проекта подготовлена специально для публичного портфолио. Конфиденциальные данные, учётные данные внешних сервисов и внутренние интеграции удалены. Для демонстрации и тестирования используются синтетические данные.
+
+Оба кейса оформлены на базе n8n-контура. Структура workflow, state handling, validation и интеграционные вызовы сохранены, чтобы работодатель видел архитектуру процесса.
 
 ## AI Sales Agent
 
@@ -20,22 +22,22 @@
 
 **Решение.** Я разделил индексацию и ответы. Google Drive Trigger отслеживает папку, Google Drive node скачивает PDF, `Extract From File` извлекает текст, а workflow фиксирует hash, версию, source file id и ACL metadata. Документ разбивается на фрагменты и передаётся в retrieval backend. При заданном Qdrant URL embeddings записываются во внешний vector store, при этом business `chunk_id` остаётся в payload. Перед поиском backend проверяет роль пользователя и фильтрует источники по ACL. LLM получает только разрешённые фрагменты. Ответ возвращается в structured output, а ссылки добавляются backend-ом после проверки, что citation ID принадлежит найденному набору. Для вопроса без доказательств используется отказ и эскалация.
 
-**Проверка.** Benchmark содержит ответимые вопросы, вопросы вне корпуса, конфликт версий, запросы с ограниченным документом и prompt-injection строки. Отдельно считаются Recall@5, правильные отказы, валидность цитат и ACL-нарушения.
+**Проверка.** Benchmark содержит ответимые вопросы, вопросы вне корпуса, конфликт версий, запросы с ограниченным документом и prompt-injection строки. Отдельно считаются Recall@5, правильные отказы, валидность цитат и ACL-нарушения. Public regression использует восемь обезличенных fixture-документов и отключённые внешние embeddings/Qdrant.
 
-**Результат.** На 10 вопросах benchmark Recall@5 составил 100% на 7 ответимых вопросах, валидность citation — 100%. Вопрос без доказательств получил корректный отказ, запрос закрытых сведений заблокирован ACL, prompt injection отклонён, утечек ACL зафиксировано 0. Метрики и состав набора находятся в `02_corporate_rag_assistant/metrics.json`.
+**Результат.** В public regression нужный документ оказался в первых пяти результатах для всех ответимых вопросов, citation IDs прошли проверку, а ACL и refusal cases завершились ожидаемо. Метрики и состав набора находятся в `02_corporate_rag_assistant/metrics.json`.
 
 **Стек.** n8n, FastAPI, SQL, Google Drive/Telegram API, vector retrieval layer, OpenAI-compatible embeddings and LLM, ACL, version activation, feedback loop.
 
 
-## Blocktoon Production Pipeline
+## RobloxToongineer Production Pipeline
 
 **Задача.** Выпускать вертикальные Roblox-style Shorts с повторяемым качеством. В одном контуре должны согласованно работать утверждённый текст, голос, word timings, персонажи, камера, props, captions, sound mix и финальный render.
 
 **Решение.** Я разделил общий engine и episode-specific код. `voice/words.json` переводит начало слова в номер кадра. `plan.json` и `shots.json` задают shot boundaries и staging. `animate.py` использует повторно применяемые helpers для движения, камеры, props, света и выражений. `build.py` и `epbuild.py` объединяют кадры, речь, SFX, ambience, music и captions. Перед полным render запускаются dry/mid/segment проверки, а motion/geometry/rig QA локализуют ошибки до конкретного shot.
 
-**Технические показатели snapshot.** 3 активных episode folders, V218 с 90 planned shots, 578 word timing entries и `animate.py` на 5 546 строк. Сегментная проверка использует 9–12 секунд и 3 stills на shot. Motion QA фиксирует thresholds для teleport, spin и slide. Подробности находятся в `03_blocktoon_pipeline/metrics.json`.
+**Технические показатели snapshot.** 3 активных episode folders, V218 с 90 planned shots, 578 word timing entries и `animate.py` на 5 546 строк. Сегментная проверка использует 9–12 секунд и 3 stills на shot. Motion QA фиксирует thresholds для teleport, spin и slide. Подробности находятся в `03_robloxtoongineer_pipeline/metrics.json`.
 
-**Код и исходники.** [Кейс](../03_blocktoon_pipeline/README.md), [code extracts](../03_blocktoon_pipeline/code_examples.md), [реальный source snapshot](../03_blocktoon_pipeline/source_redacted/README.md).
+**Код и исходники.** [Кейс](../03_robloxtoongineer_pipeline/README.md), [code extracts](../03_robloxtoongineer_pipeline/code_examples.md), [реальный source snapshot](../03_robloxtoongineer_pipeline/source_redacted/README.md).
 
 ## AltHistAnalyze
 

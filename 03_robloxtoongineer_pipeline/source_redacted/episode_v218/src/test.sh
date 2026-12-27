@@ -1,5 +1,5 @@
 #!/bin/bash
-# V218 quality test clip: shots 0-4 (+9) rendered, cut out of the build. Run from ~/Downloads/Blocktoon.
+# V218 quality test clip: shots 0-4 (+9) rendered, cut out of the build. Run from ~/Downloads/RobloxToongineer.
 set -e
 E=my/episodes/V218-wind-up-key; RES=${RES:-50}; SPP=${SPP:-12}
 (cd $E && ../../.venv/bin/python src/mk_anim.py >/dev/null && python3 src/mk_faces.py >/dev/null && ../../.venv/bin/python src/faces_pack.py >/dev/null)

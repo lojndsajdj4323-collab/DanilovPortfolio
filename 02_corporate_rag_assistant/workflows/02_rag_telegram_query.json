@@ -25,7 +25,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const message=$json.message || {};\nif(!message.text || !message.chat?.id) throw new Error('empty_question');\nconst roleMap=JSON.parse($env.TELEGRAM_ROLE_MAP_JSON || '{}');\nconst userId=String(message.from?.id || message.chat.id);\nconst userGroup=roleMap[userId];\nif(!userGroup) throw new Error('unknown_user');\nreturn [{json:{question:message.text,user_id:userId,user_group:userGroup,chat_id:String(message.chat.id),query_id:`tg-${message.chat.id}-${message.message_id}`}}];"
+        "jsCode": "const message=$json.message || {};\nif(!message.text || !message.chat?.id) throw new Error('empty_question');\nconst roleMap=JSON.parse($env.TELEGRAM_ROLE_MAP_JSON || '{}');\nconst userId=String(message.from?.id || message.chat.id);\nconst userGroup=roleMap[userId] || '';\nreturn [{json:{question:message.text,user_id:userId,user_group:userGroup,chat_id:String(message.chat.id),query_id:`tg-${message.chat.id}-${message.message_id}`}}];"
       },
       "id": "tn",
       "name": "Normalize Question and Role",
@@ -189,7 +189,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{$json.chat_id || $(\"Normalize Question and Role\").first().json.chat_id}}",
-        "text": "={{$json.answer + ($json.citation_chunk_ids?.length ? \"\\n\\nИсточники: \" + $json.citation_chunk_ids.join(\", \") : \"\")}}",
+        "text": "={{$json.answer + ($json.citation_chunk_ids?.length ? \"\\n\\nИсточники: \" + (($json.citations || []).map(c => c.source_url || c.chunk_id).join(\"\\n\") || $json.citation_chunk_ids.join(\", \")) : \"\")}}",
         "additionalFields": {
           "parse_mode": "HTML"
         }

@@ -4,7 +4,7 @@
 import json, sys
 import tkinter as tk
 
-TITLE = "Blocktoon: please confirm"
+TITLE = "RobloxToongineer: please confirm"
 
 
 def build(info, answer):

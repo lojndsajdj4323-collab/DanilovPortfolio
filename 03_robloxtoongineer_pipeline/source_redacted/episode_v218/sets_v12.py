@@ -1,7 +1,7 @@
 # sets_v12.py — V212 Slowpoke (shot-for-shot remake of RefBlox): the wrist watch (per-frame face sequence + rust crust),
 # Flash the whippet, the rabbit, skates, helmet, cap, Oak Street (2-storey shops) ending at the river with a lighthouse,
 # the school front, the garbage truck, signs, interiors (bedroom, kitchen, school hallway), speed streaks.
-import math, random, os, shutil
+import math, random, os
 import bpy
 from mathutils import Vector as V, Matrix, Quaternion
 import cast, burbs as B, setkit as K, vfx
@@ -56,7 +56,6 @@ def seq_mat(name, first_png, nf, emit=4.5):
 
 
 # ================================================================== WATCH
-STUB = os.path.join(HERE, "src", "watch_stub.png")
 
 
 def watch(J, who, nf, side="L", r=None, at_k=0.62):
@@ -70,7 +69,7 @@ def watch(J, who, nf, side="L", r=None, at_k=0.62):
     fw = rq @ V((0, -1, 0))
     d = os.path.join(HERE, "watches", who); os.makedirs(d, exist_ok=True)
     p1 = os.path.join(d, "w_0001.png")
-    if not os.path.exists(p1): shutil.copy(STUB, p1)
+    if not os.path.exists(p1): raise FileNotFoundError(f"Watch face sequence is missing: {p1}")
     root = empty(f"Watch_{who}", c0); root.rotation_mode = "QUATERNION"; root.rotation_quaternion = rq
     band = gloss("watch_band", (34, 36, 44), 0.35, 0.4)
     o1 = rbox(f"WBand_{who}", ((aw + 0.1) * s, (depth + 0.1) * s, 0.36 * s), c0, band, r=0.06 * s)

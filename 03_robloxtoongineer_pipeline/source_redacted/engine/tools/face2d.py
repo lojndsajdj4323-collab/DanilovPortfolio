@@ -1,6 +1,5 @@
 # face2d.py — простое 2D-лицо: сплошные тёмные глаза без обводки, короткие брови, плоский рот. Прозрачный фон.
-# Временная заглушка: финальное лицо и мимика героя делаются на этапе 3. Интерфейс params / blend / draw_face менять нельзя,
-# на него опираются tools/faces_story.py и tools/make_assets.py.
+# Интерфейс params / blend / draw_face используется tools/faces_story.py и tools/make_assets.py.
 #   python -X utf8 tools/face2d.py sheet <out.png> [эмоции через запятую]   — лист эмоций
 import math, os, sys
 from PIL import Image, ImageChops, ImageDraw

@@ -1,5 +1,5 @@
 # Stills check: start / middle / end of the chosen shots of one location -> qa/stills_<tag>.jpg (3 per row, shot + words under each).
-#   my/.venv/bin/python my/episodes/V218-wind-up-key/src/stills.py <loc> <k,k,...> <tag> [res] [spp]     (run from ~/Downloads/Blocktoon)
+#   my/.venv/bin/python my/episodes/V218-wind-up-key/src/stills.py <loc> <k,k,...> <tag> [res] [spp]     (run from ~/Downloads/RobloxToongineer)
 import sys, os, json, subprocess, glob, shutil
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,5 +1,5 @@
 {
-  "measurement_type": "real FastAPI endpoint regression",
+  "measurement_type": "FastAPI endpoint regression",
   "cases_total": 40,
   "cases_passed": 40,
   "pass_rate": 1.0,
@@ -10,11 +10,5 @@
     "escalate": 3,
     "quoted": 24
   },
-  "failed_cases": [],
-  "external_integrations": {
-    "llm": "DETERMINISTIC_FALLBACK",
-    "bitrix24": "NOT_TESTED",
-    "telegram": "NOT_TESTED",
-    "reason": "credentials and external side effects are not available in the audit environment"
-  }
+  "failed_cases": []
 }

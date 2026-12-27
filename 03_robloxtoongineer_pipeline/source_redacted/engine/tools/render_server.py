@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small LAN render queue for a Blocktoon Windows worker."""
+"""Small LAN render queue for a RobloxToongineer Windows worker."""
 import argparse
 import datetime
 import json
@@ -112,7 +112,7 @@ def worker():
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "BlocktoonRender/1.0"
+    server_version = "RobloxToongineerRender/1.0"
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args))
@@ -206,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
             if engine_source.is_dir():
                 engine_source.rename(engine_dest)
             else:
-                raise ValueError("Archive is missing the Blocktoon engine")
+                raise ValueError("Archive is missing the RobloxToongineer engine")
             shutil.rmtree(unpack, ignore_errors=True)
             prefix = episode.split("-", 1)[0]
             number = int(self.headers.get("X-Blocktoon-Draft", "1"))
@@ -221,13 +221,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Blocktoon render queue server")
+    parser = argparse.ArgumentParser(description="RobloxToongineer render queue server")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     JOBS.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=worker, daemon=True).start()
-    print("Blocktoon render server listening on %s:%s" % (args.host, args.port))
+    print("RobloxToongineer render server listening on %s:%s" % (args.host, args.port))
     print("Token file: %s" % TOKEN_FILE)
     ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
 

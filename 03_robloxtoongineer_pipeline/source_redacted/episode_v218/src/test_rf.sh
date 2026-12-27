@@ -1,5 +1,5 @@
 #!/bin/bash
-# V218 REF1 test: hook shots 0-7 (loc rf) = the first 10 s. Run from ~/Downloads/Blocktoon.
+# V218 REF1 test: hook shots 0-7 (loc rf) = the first 10 s. Run from ~/Downloads/RobloxToongineer.
 set -e
 E=my/episodes/V218-wind-up-key; RES=${RES:-50}; SPP=${SPP:-12}
 (cd $E && ../../.venv/bin/python src/mk_anim.py >/dev/null && python3 src/mk_faces.py >/dev/null && ../../.venv/bin/python src/faces_pack.py >/dev/null)

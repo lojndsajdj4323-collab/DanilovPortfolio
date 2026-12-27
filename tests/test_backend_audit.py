@@ -31,8 +31,7 @@ class SalesBackendAudit(unittest.TestCase):
             "SERVICE_API_TOKEN": "test-service-token",
             "APPROVER_IDS": "manager-1",
             "SALES_DB_PATH": str(Path(cls.temp_dir.name) / "sales.sqlite3"),
-            "ALLOW_DETERMINISTIC_FALLBACK": "true",
-            "ALLOW_EXTERNAL_MOCKS": "false",
+            "LLM_API_KEY": "",
         })
         cls.app = load_module("portfolio_sales_backend", ROOT / "01_ai_sales_agent/backend/app.py")
         cls.client = TestClient(cls.app.APP)
@@ -138,6 +137,12 @@ class SalesBackendAudit(unittest.TestCase):
         response = self.client.post("/v1/crm/sync", headers=self.headers, json={"lead_id": lead_id, "quote_id": quote["quote_id"]})
         self.assertEqual(response.status_code, 503)
 
+    def test_qualification_requires_configured_llm_or_explicit_output(self):
+        lead_id = self.intake("evt-llm-unavailable")
+        response = self.client.post("/v1/qualify", headers=self.headers, json={"lead_id": lead_id})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["error"], "llm_unavailable")
+
 
 class RagBackendAudit(unittest.TestCase):
     @classmethod
@@ -146,7 +151,8 @@ class RagBackendAudit(unittest.TestCase):
         os.environ.update({
             "SERVICE_API_TOKEN": "test-service-token",
             "RAG_DB_PATH": str(Path(cls.temp_dir.name) / "rag.sqlite3"),
-            "ALLOW_DETERMINISTIC_FALLBACK": "true",
+            "LLM_API_KEY": "",
+            "QDRANT_URL": "",
             "RAG_USER_GROUP_MAP_JSON": json.dumps({"support-1": "support", "sales-1": "sales"}),
         })
         cls.app = load_module("portfolio_rag_backend", ROOT / "02_corporate_rag_assistant/backend/app.py")

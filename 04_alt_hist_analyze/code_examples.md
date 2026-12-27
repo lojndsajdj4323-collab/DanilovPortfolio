@@ -159,7 +159,7 @@ def parse_ideas(final_text):
 
 ## 6. Research с отдельными артефактами
 
-Источник: `research.py`. В reference-версии credentials читаются из окружения.
+Источник: `research.py`. Credentials читаются из окружения.
 
 ```python
 client = OpenAI(api_key=OPENAI_API_KEY)
@@ -271,7 +271,7 @@ with ThreadPoolExecutor(max_workers=6) as pool:
 
 ## 10. Secret redaction
 
-В исходном архиве были hardcoded credentials в `config.py`, `research_api.py` и `core.py`. В портфолио такие значения удалены. Рабочий reference-вариант должен использовать `.env` или secret manager.
+В исходном архиве были hardcoded credentials в `config.py`, `research_api.py` и `core.py`. В портфолио такие значения удалены. Для локального запуска используйте `.env` или secret manager.
 
 ```python
 OPENAI_API_KEY = os.environ["OPENAI_API_KEY"]
